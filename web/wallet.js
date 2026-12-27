@@ -50,10 +50,11 @@ async function settled(hash) {
   if (receipt.status !== "success") throw new Error("The transaction failed.");
   return receipt;
 }
-/** Send a call if a dry run says that it works, and wait until it is in a block. */
+/** Send a call if a dry run says that it works, and wait until it is in a block. The chain moves on in between, so it
+ *  takes some more gas along. */
 export async function send({ address = network.contract, abi: of = abi, functionName, args, value }) {
-  const { request } = await client.simulateContract({ account, address, abi: of, functionName, args, value });
-  return settled(await wallet().writeContract({ ...request, abi: of }));
+  const what = { account, address, abi: of, functionName, args, value }, { request } = await client.simulateContract(what);
+  return settled(await wallet().writeContract({ ...request, abi: of, gas: (await client.estimateContractGas(what) * 13n) / 10n }));
 }
 export const sendMoney = async (to, value) => settled(await wallet().sendTransaction({ to, value }));
 

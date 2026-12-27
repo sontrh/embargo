@@ -43,8 +43,10 @@ await wallet.pickWrong(() => press("Begin the book"));
 await page.getByText("signs the same sentence differently each time").waitFor();
 assert.ok(!wallet.asked.includes("eth_sendTransaction"));
 moody = false;
+wallet.forgets();
 await press("Begin the book");
 await page.getByRole("heading", { name: "Seen in a browser" }).waitFor();
+assert.equal(wallet.asked.filter((method) => method === "wallet_requestPermissions").length, 1, "asked for the account once more, and only after the wallet had lost it");
 assert.match(page.url(), /#\/desk\/0$/);
 log("a book has begun, it opens in", Math.round(date - Date.now() / 1000), "s");
 

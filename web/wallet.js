@@ -55,6 +55,7 @@ export const onWallet = (watcher) => { watchers.add(watcher); return () => watch
 export async function connectWallet() {
   if (!account && several() || !provider) use(await pickWallet());
   if (!provider) throw new Error("No wallet found in this browser. On a phone, open this page inside your wallet's app. The practice week needs none.");
+  if (!account && provider.networkFirst) await comeOver();
   changed(await ask("eth_requestAccounts"));
   await comeOver();
   return account;

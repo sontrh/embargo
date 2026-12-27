@@ -14,6 +14,14 @@ const parts = {
 const views = [...document.querySelectorAll("[data-view]")];
 let leave, visit = 0;
 
+/** If the site was updated while this page was open, the parts that it has not loaded yet have other names by now. */
+function renewed({ message }) {
+  if (!/dynamically imported module|Importing a module script failed/i.test(message) || Date.now() - sessionStorage.getItem("renewed") < 60_000) return false;
+  sessionStorage.setItem("renewed", Date.now());
+  location.reload();
+  return true;
+}
+
 async function route() {
   const mine = ++visit;
   leave?.();
@@ -29,7 +37,7 @@ async function route() {
     if (mine === visit) leave = stop;
     else stop?.();
   } catch (error) {
-    toast(reason(error));
+    if (!renewed(error)) toast(reason(error));
   }
 }
 

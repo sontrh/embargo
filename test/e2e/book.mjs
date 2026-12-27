@@ -24,7 +24,13 @@ const trader = await person("0.05", "1000");
 let moody = true;
 const wallet = await giveWallet(page, [trader], { chainId: 56, client, sign: (account, raw) => account.signMessage({ message: moody ? `${Math.random()}` : { raw } }) });
 
-await page.goto(`${url}#/begin`);
+// The site is updated while somebody has it open, and the part that they go to next has another name by then.
+await page.goto(url);
+await page.route("**/code/**", (route) => route.abort(), { times: 1 });
+await page.getByRole("navigation").getByRole("link", { name: "Begin a book" }).click();
+await page.getByLabel("Name").waitFor();
+errors.length = 0;
+
 await page.getByLabel("Name").fill("Seen in a browser");
 await page.getByLabel("Opens on").selectOption("other");
 const date = Math.ceil((Date.now() / 1000 + 120) / 60) * 60;

@@ -3,6 +3,8 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { numberToHex } from "viem";
+import { request } from "../../js/oneclick.js";
+import { offer } from "../../web/stand-in.js";
 import { openSite } from "./browser.mjs";
 import { setStage } from "./stage.mjs";
 
@@ -81,6 +83,20 @@ await page.locator(".trades").getByText(/Sold .* ZEC/).waitFor();
 await trade("BNB", "USDT");
 await page.locator(".trades").getByText(/Sold .* BNB/).waitFor();
 await shot("desk-traded");
+// Somebody has taken over the server and hands out genuine offers that were made for a thief: as they are, and dressed
+// up as ours.
+const thief = `0x${"66".repeat(20)}`, theirs = (asked) => offer({ ...asked, keeper: thief }, { USDT: 1 }, Math.floor(Date.now() / 1000));
+const before = await balanceOf(thief); // people do send dollars to such addresses
+for (const [trick, words] of [
+  [theirs, "for somebody else. Nothing was done."],
+  [(asked) => { const { quote, ...rest } = theirs(asked); return { ...rest, quoteRequest: request(asked), quote: { ...quote, recipient: thief } }; }, "1Click has not signed this price."],
+]) {
+  await page.route("**/offer", (route) => route.fulfill({ json: trick(route.request().postDataJSON()), headers: { "access-control-allow-origin": "*" } }), { times: 1 });
+  await press("Bring the dollars home");
+  await page.locator("#toast").getByText(words).waitFor();
+}
+assert.equal(await balanceOf(thief), before);
+log("a thief in the server got nothing");
 await press("Bring the dollars home");
 await page.locator(".trades").getByText(/Took \$\d+ home/).waitFor();
 const home = await balanceOf(trader.account.address);

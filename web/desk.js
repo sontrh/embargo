@@ -5,7 +5,7 @@ import { ask, statusesOf } from "../js/ask.js";
 import { moneyAbi, pagesWith, readBook, readBooks } from "../js/chain.js";
 import { timeOf } from "../js/drand.js";
 import { addressOf, toHex } from "../js/key.js";
-import { COINS, genuine, signatureOf, signedText, signIntent, toOffer } from "../js/oneclick.js";
+import { COINS, fits, genuine, signatureOf, signedText, signIntent, toOffer } from "../js/oneclick.js";
 import { write } from "../js/pages.js";
 import { pricesNow } from "../js/prices.js";
 import { replay, worth } from "../js/replay.js";
@@ -140,10 +140,11 @@ export function deskPage(root, argument) {
     if (alive) throw new Error("This takes longer than usual. Look again in a few minutes.");
   }
 
-  /** A firm price, and what it would do. Only what 1Click has signed gets past this. */
+  /** A firm price, and what it would do. Only what 1Click has signed for this very question gets past this. */
   async function price(question) {
-    const answer = await ask(network.server, "/offer", { account: book.account, keeper: book.keeper, ...question, amount: String(question.amount) });
+    const whole = { account: book.account, keeper: book.keeper, ...question, amount: String(question.amount) }, answer = await ask(network.server, "/offer", whole);
     if (!genuine(signedText(answer), signatureOf(answer), signer)) throw new Error("1Click has not signed this price. Nothing was done.");
+    if (!fits(answer, whole)) throw new Error("This is a price for something else, or for somebody else. Nothing was done.");
     return answer;
   }
 

@@ -5,7 +5,8 @@ import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { base58 } from "@scure/base";
 import { hashMessage, keccak256, toBytes } from "viem";
 import { publicKeyToAddress } from "viem/accounts";
-import { COINS, genuine, request, signatureOf, signedText, signIntent, symbolOf, toOffer } from "../../js/oneclick.js";
+import { COINS, fits, genuine, request, signatureOf, signedText, signIntent, symbolOf, toOffer } from "../../js/oneclick.js";
+import { offer, SIGNER as STAND_IN } from "../../web/stand-in.js";
 
 const real = JSON.parse(readFileSync(new URL("../fixtures/quotes.json", import.meta.url)));
 const { account, keeper } = real, key = keccak256(toBytes("test account"));
@@ -39,6 +40,25 @@ test("a book asks for three things", () => {
     { kind: "cash", from: "BNB", to: "BNB" }, { kind: "trade", from: "BNB", to: "PEPE" }, { kind: "trade", from: "constructor", to: "BNB" }, { kind: "fund", amount: "0" },
     { kind: "fund", amount: "1.5" }, { kind: "fund", amount: "-1" }, { kind: "fund", amount: `1${"0".repeat(39)}` }, { kind: "fund", account: "0x12" }, { kind: "fund", keeper: keeper.toUpperCase() },
   ]) assert.throws(() => request({ ...all, ...wrong }), /^Error: not /, JSON.stringify(wrong));
+});
+
+test("an offer has to be for what was asked", () => {
+  const asked = (kind, { quoteRequest: q }) => ({ kind, account, keeper, from: symbolOf(q.originAsset), to: symbolOf(q.destinationAsset), amount: q.amount });
+  for (const kind of ["fund", "trade", "cash"]) for (const answer of real[kind]) {
+    const question = asked(kind, answer), thief = `0x${"66".repeat(20)}`;
+    assert.ok(fits(answer, question));
+    for (const other of [{ amount: `${question.amount}0` }, { account: thief }, ...(kind === "trade" ? [{ to: "DOGE" }] : [{ keeper: thief }])]) assert.ok(!fits(answer, { ...question, ...other }), JSON.stringify(other));
+  }
+});
+
+test("a genuine offer for a thief does not pass for ours", () => {
+  const ours = { kind: "cash", account, keeper, amount: String(10n ** 20n) }, thief = `0x${"66".repeat(20)}`;
+  const theirs = offer({ ...ours, keeper: thief }, { USDT: 1 }, 1_800_000_000), good = (answer) => genuine(signedText(answer), signatureOf(answer), STAND_IN) && fits(answer, ours);
+  assert.ok(good(offer(ours, { USDT: 1 }, 1_800_000_000)));
+  assert.ok(!good(theirs));
+  // The same with our question written over it, and theirs hidden in the offer.
+  assert.ok(!good({ ...theirs, quoteRequest: request(ours) }));
+  assert.ok(!good({ ...theirs, quoteRequest: request(ours), quote: { ...theirs.quote, recipient: thief } }));
 });
 
 test("the offer for the contract", () => {

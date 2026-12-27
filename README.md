@@ -163,7 +163,7 @@ npm run e2e                                # in a real browser
 ```
 
 - **The contracts**, 41 tests. They run on offers that the real 1Click signed for us in December 2026, and on altered copies of them: any field changed, words slipped in, another account. The Ed25519 verifier also goes through Google's [Wycheproof](https://github.com/C2SP/wycheproof) collection, which was made to break such code, and a hundred signatures by Node.
-- **The JavaScript**, 43 tests: the seal, the pages, the counting rules, the server, and the stand-in for 1Click. What we encrypt to drand opens with drand's own [tlock-js](https://github.com/drand/tlock-js), and the other way round.
+- **The JavaScript**, 45 tests: the seal, the pages, the counting rules, the server, and the stand-in for 1Click. What we encrypt to drand opens with drand's own [tlock-js](https://github.com/drand/tlock-js), and the other way round.
 - **End to end**, two of them. One plays the practice week. The other lives through a whole book on a copy of BNB Chain with the real USDT: begun, paid into, traded with, brought home, and read by a stranger without a wallet after a real round of drand has come.
 - **Do the tests notice?** The contracts were broken on purpose in 63 ways, one at a time: a date that can be in the past, an offer for another account, a signature that is not looked at. The tests caught every one.
 
@@ -180,6 +180,7 @@ npm run e2e                                # in a real browser
 - **It has not been audited.** Use sums that you can lose.
 - **1Click sees everything.** It carries out the trades, it screens them, and it can be made to tell others about them. Until the date the trades are hidden from the public, not from 1Click.
 - **That a trade was carried out is 1Click's word, and we pass it on.** 1Click tells the state of a private trade only to the partner that asked for its price, and does not sign the answer. The prices need no trust in us, but this does. If our server cannot be asked, the page says so and takes the trades as filed.
+- **Our server stands in between.** 1Click prices private accounts for its partners only, so every trade and the way home go through the [small server](server/desk.js) that holds our partner's key. It sees what you ask, and it can stay silent. It cannot send your money anywhere else: the page signs only for an offer that 1Click has signed for this account, this wallet and this amount. If the server were gone for good, the money would still be yours: anybody can get a partner's key and run the same server, and your wallet's signature opens the same desk.
 - **One person can have ten wallets**, begin ten books, and show you the best one. No contract can prevent that. A book is worth something when it was announced before it did well, and its page lists all other books of the same wallet.
 - **The number of pages and their times are public.** They tell how busy a trader is, and nothing else.
 - **On the date everything is out for good:** coins, amounts, times. If that hurts your strategy, choose a later date.

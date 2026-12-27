@@ -49,12 +49,15 @@ export function request({ kind, account, keeper, from = "USDT", to = "USDT", amo
   };
 }
 
-/** The text under 1Click's signature: what was asked and what is offered, as one object, its keys in order. */
+/**
+ * The text under 1Click's signature: what was asked and what is offered, as one object, its keys in order. What was asked
+ * has the last word, so that nothing in the offer can speak in its place.
+ */
 export function signedText({ quoteRequest: q, quote, timestamp }) {
   const all = {
-    dry: q.dry, swapType: q.swapType, slippageTolerance: q.slippageTolerance, originAsset: q.originAsset, depositType: q.depositType,
+    ...quote, timestamp, dry: q.dry, swapType: q.swapType, slippageTolerance: q.slippageTolerance, originAsset: q.originAsset, depositType: q.depositType,
     destinationAsset: q.destinationAsset, amount: q.amount, refundTo: q.refundTo, refundType: q.refundType, recipient: q.recipient,
-    recipientType: q.recipientType, ...quote, timestamp,
+    recipientType: q.recipientType,
   };
   return JSON.stringify(Object.fromEntries(Object.keys(all).filter((k) => all[k] !== undefined).sort().map((k) => [k, all[k]])));
 }
@@ -69,6 +72,15 @@ export function genuine(text, signature, signer = SIGNER) {
   } catch {
     return false;
   }
+}
+
+/**
+ * Is this an offer for what was asked? Whoever stands between a book and 1Click could hand over a genuine one that was
+ * made for somebody else, and the money would go there.
+ */
+export function fits({ quote, quoteRequest }, question) {
+  const { deadline, ...asked } = request(question);
+  return Object.entries(asked).every(([name, value]) => quoteRequest[name] === value) && quote.amountIn === asked.amount && quote.minAmountOut === quote.amountOut;
 }
 
 /** An offer the way Embargo.fund takes it: only what the contract does not know already. */

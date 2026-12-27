@@ -25,9 +25,8 @@ abstract contract Desk is Test {
         json = vm.readFile(_file());
         (keeper, account) = (vm.parseJsonAddress(json, ".keeper"), vm.parseJsonAddress(json, ".account"));
         assertEq(account, vm.addr(uint256(keccak256("test account"))));
-        embargo = new Embargo(_signer());
-        usdt = PlayMoney(address(embargo.USDT()));
-        vm.etch(address(usdt), address(new PlayMoney()).code);
+        usdt = new PlayMoney();
+        embargo = new Embargo(_signer(), usdt);
         usdt.mint(keeper, 1_000_000 ether);
         (uint256 made,) = _read(_offer(0));
         vm.warp(made + 30);
@@ -448,7 +447,7 @@ contract OwnOfferTest is Desk {
 
     function test_anotherKeyIsAnotherSigner() public {
         _fund(0, 0);
-        embargo = new Embargo(SIGNER);
+        embargo = new Embargo(SIGNER, usdt);
         _fund(0, OneClick.NotSigned.selector);
     }
 

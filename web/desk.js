@@ -2,7 +2,7 @@
 // signed, the page with that price on the chain, and only then the trade itself.
 import { bytesToHex, formatUnits, parseUnits } from "viem";
 import { ask, statusesOf } from "../js/ask.js";
-import { moneyAbi, pagesWith, readBook, readBooks, USDT } from "../js/chain.js";
+import { moneyAbi, pagesWith, readBook, readBooks } from "../js/chain.js";
 import { timeOf } from "../js/drand.js";
 import { addressOf, toHex } from "../js/key.js";
 import { COINS, genuine, signatureOf, signedText, signIntent, toOffer } from "../js/oneclick.js";
@@ -11,6 +11,7 @@ import { pricesNow } from "../js/prices.js";
 import { replay, worth } from "../js/replay.js";
 import { GAS_MONEY, keysOf, ordinalOf, seats } from "./begin.js";
 import { noPress } from "./books.js";
+import { testnet } from "./network.js";
 import { coins, dollars, percent, trades, usd } from "./print.js";
 import { busy, button, clock, el, moment, plural, show, toast, wait } from "./ui.js";
 import { accountWallet, address, client, connectWallet, gasPrice, link, network, onWallet, place, read, send, sendMoney, signer } from "./wallet.js";
@@ -53,7 +54,8 @@ export function deskPage(root, argument) {
     market = prices;
     state = { ...replay({ ...book, pages, signer, statusOf: (deposit) => statuses.get(deposit) }), gas, room: Number(gas / (PAGE_GAS * price)) };
     // What is still on its way does not count yet.
-    state.coming = state.lines.filter(({ time, status }) => WAY.includes(status) && now() - time < 900);
+    // A trade is handed in seconds after its page. If 1Click still waits for it a minute later, it never got there.
+    state.coming = state.lines.filter(({ kind, time, status }) => WAY.includes(status) && now() - time < (kind === "fund" || status !== WAY[0] ? 900 : 90));
     for (const line of state.coming) line.problem = "still on its way";
   }
   async function refresh() {
@@ -95,9 +97,14 @@ export function deskPage(root, argument) {
     const filed = Number((await client.getBlock({ blockNumber: receipt.blockNumber })).timestamp);
     if (filed - Date.parse(answer.timestamp) / 1000 > 120) throw new Error("The chain was slow, and the page came too late to count. Nothing was traded. Ask for a new price.");
     say("Filed. Now the trade itself.");
-    const { intent } = await ask(network.server, "/intent", { account: book.account, deposit: answer.quote.depositAddress });
-    const { payload, signature: signed } = await signIntent(intent.payload, toHex(keys.account), answer);
-    await ask(network.server, "/submit", { payload, signature: signed });
+    try {
+      const { intent } = await ask(network.server, "/intent", { account: book.account, deposit: answer.quote.depositAddress });
+      const { payload, signature: signed } = await signIntent(intent.payload, toHex(keys.account), answer);
+      await ask(network.server, "/submit", { payload, signature: signed });
+    } catch (error) {
+      await refresh().catch(() => {});
+      throw new Error(`${error.message} The page is in the book already, but a trade that never happened does not count.`);
+    }
     await arrive(answer.quote.depositAddress, say, question.kind === "cash" ? "The money is in your wallet." : "Done.");
   }
 
@@ -146,15 +153,19 @@ export function deskPage(root, argument) {
   function payIn(say) {
     const amount = el("input", { "aria-label": "USDT to pay in", inputMode: "decimal", placeholder: "100", autocomplete: "off" });
     return el("form.trade", { onsubmit: (event) => event.preventDefault() }, el("h3", "Pay in"),
-      el("p", "USDT on BNB Chain, from this wallet. Everybody will see how much."),
+      el("p", `USDT on ${network.name}, from this wallet. Everybody will see how much.`),
+      testnet && el("p.buttons", button("Get 1,000 play dollars", async () => {
+        await send({ address: network.usdt, abi: moneyAbi, functionName: "mint", args: [book.keeper, parseUnits("1000", 18)] });
+        toast("They are in your wallet.");
+      }, "button.quiet")),
       el("div.pair", el("label", "USDT ", amount)),
       el("p.buttons", button("Pay in", async () => {
-        const units = parseUnits(amount.value.trim() || "0", 18), money = (functionName, ...args) => client.readContract({ address: USDT, abi: moneyAbi, functionName, args });
+        const units = parseUnits(amount.value.trim() || "0", 18), money = (functionName, ...args) => client.readContract({ address: network.usdt, abi: moneyAbi, functionName, args });
         if (units < 10n ** 18n) throw new Error("At least one dollar.");
-        if (await money("balanceOf", book.keeper) < units) throw new Error("This wallet does not have that much USDT on BNB Chain.");
+        if (await money("balanceOf", book.keeper) < units) throw new Error(`This wallet does not have that much USDT on ${network.name}.`);
         if (await money("allowance", book.keeper, network.contract) < units) {
           say("Your wallet allows the contract to pass this much USDT on, and no more.");
-          await send({ address: USDT, abi: moneyAbi, functionName: "approve", args: [network.contract, units] });
+          await send({ address: network.usdt, abi: moneyAbi, functionName: "approve", args: [network.contract, units] });
         }
         const answer = await price({ kind: "fund", amount: units });
         say("Your wallet pays it in. The contract checks where it goes.");

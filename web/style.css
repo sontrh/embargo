@@ -39,6 +39,7 @@ ul ::marker { content: "■  "; font-size: .55em; }
 .ear.right { justify-self: end; }
 .dateline { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 6px 24px; border-block: 1px solid var(--ink); box-shadow: 0 -4px 0 -1px var(--sheet), 0 -5px 0 -1px var(--ink); max-width: none; padding: 5px 2px; margin: 0; font-size: .95rem; }
 nav { grid-column: 1 / -1; display: flex; justify-content: center; gap: 4px 34px; flex-wrap: wrap; border-bottom: 3px double var(--ink); padding: 8px 0; }
+#where { grid-column: 1 / -1; max-width: none; margin: 8px 0 0; text-align: center; font-size: .95rem; }
 nav a { text-decoration: none; font-weight: 700; padding: 2px 0; }
 nav a[aria-current] { box-shadow: 0 2px 0 var(--red); }
 .inside .title { font-size: clamp(2.2rem, 5vw, 3.5rem); padding: 0 0 6px; }

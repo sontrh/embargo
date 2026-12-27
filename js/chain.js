@@ -1,6 +1,6 @@
 // Reading the contract, for the site and for the bot. Only views: free nodes do not keep old logs.
 import { createPublicClient, fallback, http, parseAbi } from "viem";
-import { bsc } from "viem/chains";
+import { bsc, bscTestnet } from "viem/chains";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { concatBytes, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 import { addressOf } from "./key.js";
@@ -9,7 +9,7 @@ import { holds, open, SEAL } from "./seal.js";
 import networks from "./networks.json" with { type: "json" };
 
 export { networks };
-export const USDT = "0x55d398326f99059fF775485246999027B3197955";
+export const USDT = networks[56].usdt, chains = { 56: bsc, 97: bscTestnet };
 
 const OFFER = "(uint256 amountIn, string amountInFormatted, string amountInUsd, uint256 amountOut, string amountOutFormatted, string amountOutUsd, string deadline, address depositAddress, string refundFee, uint256 timeEstimate, string timeWhenInactive, string timestamp, string withdrawFee, bytes32 r, bytes32 s)";
 const BOOK = "(address keeper, uint32 begun, uint64 round, address account, address reader, address lock, uint256 key, uint256 paidIn, string name)";
@@ -31,11 +31,12 @@ export const abi = parseAbi([
 ]);
 export const moneyAbi = parseAbi([
   "function balanceOf(address) view returns (uint256)", "function allowance(address, address) view returns (uint256)", "function approve(address, uint256) returns (bool)",
+  "function mint(address to, uint256 amount)", // the test network's play money
 ]);
 
 export function connect(chainId = 56, url) {
   const transport = url ? http(url) : fallback(networks[chainId].rpc.map((each) => http(each, { timeout: 12_000 })));
-  return createPublicClient({ chain: bsc, transport, batch: { multicall: true }, pollingInterval: 1_000 });
+  return createPublicClient({ chain: chains[chainId], transport, batch: { multicall: true }, pollingInterval: 1_000 });
 }
 
 const plain = (book, number, filed) => ({ ...book, number, filed: Number(filed), round: Number(book.round), account: book.account.toLowerCase(), keeper: book.keeper.toLowerCase() });

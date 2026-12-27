@@ -133,6 +133,8 @@ A swap between two coins cost 0.2% to 0.5% at 1Click when we measured it on 27 D
 
 **[The practice week](https://sontrh.github.io/embargo/#/practice)** needs nothing but a browser. You get $1,000 of play money and a real week, 6 to 13 October 2025. Two rivals trade by simple rules. The page runs the contract of `src/` in an EVM of its own, the seals are real, and they wait for a real number of drand. Only 1Click is a stand-in. At the end you can try to open a book early, or to file a trade that you made up afterwards.
 
+**[On BNB Testnet](https://sontrh.github.io/embargo/?testnet#/begin)** you need a wallet and a little test BNB, and the page gives you play dollars. The contract, the seals, drand and the way of a trade are the real ones. 1Click only works with real money, so there our server stands in for it: it signs offers at today's prices, keeps the private accounts, and pays out play money.
+
 **With real money**, on BNB Chain: [begin a book](https://sontrh.github.io/embargo/#/begin). You need USDT, a little BNB for gas, and nerves.
 
 To run it on your own machine:
@@ -149,6 +151,8 @@ npm run e2e                              # needs a browser: npx playwright-core 
 PARTNER_KEY_FILE=~/near-partner.txt ORIGINS=http://localhost:8080 node server/start.mjs
 ```
 
+With `TESTNET_KEY_FILE`, a wallet that has some test BNB, it stands in for 1Click on BNB Testnet as well, under `/testnet`.
+
 ## Tests
 
 ```sh
@@ -159,7 +163,7 @@ npm run e2e                                # in a real browser
 ```
 
 - **The contracts**, 41 tests. They run on offers that the real 1Click signed for us in December 2026, and on altered copies of them: any field changed, words slipped in, another account. The Ed25519 verifier also goes through Google's [Wycheproof](https://github.com/C2SP/wycheproof) collection, which was made to break such code, and a hundred signatures by Node.
-- **The JavaScript**, 36 tests: the seal, the pages, the counting rules, and the server. What we encrypt to drand opens with drand's own [tlock-js](https://github.com/drand/tlock-js), and the other way round.
+- **The JavaScript**, 42 tests: the seal, the pages, the counting rules, the server, and the stand-in for 1Click. What we encrypt to drand opens with drand's own [tlock-js](https://github.com/drand/tlock-js), and the other way round.
 - **End to end**, two of them. One plays the practice week. The other lives through a whole book on a copy of BNB Chain with the real USDT: begun, paid into, traded with, brought home, and read by a stranger without a wallet after a real round of drand has come.
 - **Do the tests notice?** The contracts were broken on purpose in 63 ways, one at a time: a date that can be in the past, an offer for another account, a signature that is not looked at. The tests caught every one.
 
@@ -168,8 +172,7 @@ npm run e2e                                # in a real browser
 | | |
 |---|---|
 | The practice week | works, in any browser |
-| The contract | done, tested, not on BNB Chain yet |
-| The site for real books, and the server | done, tested against a stand-in for 1Click whose answers have the form of the real one |
+| Books on BNB Testnet | work, from the first page to the open book, with a stand-in for 1Click whose answers have the form of the real one |
 | With the real 1Click | firm private prices, and their signatures checked by the contract. A whole book with real money comes next |
 
 ## Limits
@@ -200,11 +203,21 @@ We know of no other use of Confidential Intents where what is hidden comes out b
 
 ## Deployment
 
-| | BNB Chain |
-|---|---|
-| Contract | not deployed yet |
+| | BNB Chain | BNB Testnet |
+|---|---|---|
+| `Embargo` | not deployed yet | [`0x8d6f…da4b`](https://testnet.bscscan.com/address/0x8d6f6750ce5860d0b07b8dc0c1ceab34c091da4b) |
+| USDT | [Tether's](https://bscscan.com/address/0x55d398326f99059fF775485246999027B3197955) | [play money](https://testnet.bscscan.com/address/0xa31c43ddb8881c6a21ec16c6821b6c243f563333) |
+| Its offers are signed by | 1Click | [our stand-in](server/stand-in.js) |
 
-There is no test network: 1Click only works with real money.
+Two books were lived through there on 27 December 2026, from the site, in a real browser:
+
+| | "First night on testnet" | "A bad night on testnet" |
+|---|---|---|
+| Begun | [`0x0435…26a9`](https://testnet.bscscan.com/tx/0x0435cfccf5d12daebabe695cf7793caf06b9f32dd95fd1f3ed2f2cf2cfb826a9) | [`0x614f…e14b`](https://testnet.bscscan.com/tx/0x614f2f84c439a8821de7bff834730f86d8842571598d1490a22314266555e14b) |
+| Paid in | $400, [`0x8bf0…2118`](https://testnet.bscscan.com/tx/0x8bf08dd4ec5e2716405208e38db4edb6d0fc8428f61f66bf3d527e0465002118) | $300, [`0xd45f…40a8`](https://testnet.bscscan.com/tx/0xd45fd4e813855bb2b51f249641dbdfc6ff0d19db4617562face8618891d140a8) |
+| First page | [`0x1267…7842`](https://testnet.bscscan.com/tx/0x1267e989339df53b85e2472a25e20d1cdcd09865da64238e4e63d536a3c17842) | [`0xed69…d680`](https://testnet.bscscan.com/tx/0xed69639840bf59370924cb5e86796fddc54dc7b4d501e4c0befa69cbf149d680) |
+| What happened | Two coins bought and sold again, and everything came home | The connection broke in the middle of a trade, the server was switched off and on again, and $200 were still in Zcash when the date came |
+| What the open book says | Loses 0.6% | Loses 66.7%. One line was "priced and filed, but never carried out", and does not count |
 
 ## Layout
 
@@ -214,7 +227,7 @@ There is no test network: 1Click only works with real money.
 | `src/OneClick.sol` | puts one of 1Click's offers together again, and checks its signature |
 | `src/lib/` | Ed25519, and long texts stored as code |
 | `js/` | the seal, the pages, the counting rules and chain access, used by the site, the server and the tests |
-| `server/` | adds a partner's key to the site's questions to 1Click |
+| `server/` | adds a partner's key to the site's questions to 1Click, and stands in for it on the test network |
 | `tools/` | puts the contract on the chain |
 | `web/` | the site: no framework, no tracking |
 

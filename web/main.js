@@ -1,5 +1,6 @@
 // Which part of the paper to show. Each part loads its code when it is first needed.
-import { $, day, reason, toast } from "./ui.js";
+import { both, testnet } from "./network.js";
+import { $, day, el, reason, show, toast } from "./ui.js";
 
 /** What each part does when it is opened. It gives back how to stop it. */
 const parts = {
@@ -33,5 +34,11 @@ async function route() {
 }
 
 $("#today").textContent = day(Date.now() / 1000);
+if (testnet || both) {
+  $("#where").hidden = false;
+  show($("#where"), testnet
+    ? [el("b", "Printed on BNB Testnet. "), "The dollars are play money, and 1Click is a stand-in of ours. For gas you need a little ", el("a", { href: "https://www.bnbchain.org/en/testnet-faucet" }, "test BNB"), ". ", both && el("a", { href: "./" }, "Go to BNB Chain")]
+    : [el("b", "Printed on BNB Chain. "), "The money is real. ", el("a", { href: "?testnet#/begin" }, "Try it with play money first")]);
+}
 window.addEventListener("hashchange", route);
 route();

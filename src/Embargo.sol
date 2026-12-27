@@ -42,7 +42,6 @@ contract Embargo {
         bytes text; // locked with the reader's key: see js/pages.js
     }
 
-    IERC20 public constant USDT = IERC20(0x55d398326f99059fF775485246999027B3197955);
     /// @notice The reader's public key, 64 bytes, and the seal around its other half: see js/seal.js.
     uint256 public constant LOCK = 64 + 22_432;
     /// @notice Every page is this long. Nobody can tell a big trade from a small one, or from a page with nothing on it.
@@ -50,6 +49,8 @@ contract Embargo {
 
     /// @notice The key that 1Click signs its offers with.
     bytes32 public immutable signer;
+    /// @notice USDT. On the test network it is play money.
+    IERC20 public immutable usdt;
 
     /// @notice Addresses of 1Click's that a book has been paid through. Each is good for one payment.
     mapping(address deposit => bool) public used;
@@ -80,8 +81,9 @@ contract Embargo {
     error TooLate();
     error WrongKey();
 
-    constructor(bytes32 signer_) {
+    constructor(bytes32 signer_, IERC20 usdt_) {
         signer = signer_;
+        usdt = usdt_;
     }
 
     // ── the trader ──
@@ -127,7 +129,7 @@ contract Embargo {
         b.paidIn += offer.amountIn;
         _payments[book].push(Payment(uint40(block.timestamp), offer.amountIn, offer.depositAddress));
         emit PaidIn(book, offer.amountIn, offer.depositAddress);
-        USDT.safeTransferFrom(msg.sender, offer.depositAddress, offer.amountIn);
+        usdt.safeTransferFrom(msg.sender, offer.depositAddress, offer.amountIn);
     }
 
     /// @notice Put a page into the book. Nobody can read it before the date, and nobody can take it out again. The account

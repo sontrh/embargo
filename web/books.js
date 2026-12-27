@@ -21,7 +21,7 @@ export function resultOf(number) {
 }
 
 export const noPress = (root, title) => show(root, el("section.plain", el("h1", title),
-  el("p.standfirst", "The presses are not running yet: the contract is not on BNB Chain so far."),
+  el("p.standfirst", `The presses are not running yet: the contract is not on ${network.name} so far.`),
   el("p", "The practice week runs the same contract, the same seals and the same rules in your browser."),
   el("p.buttons", el("a.button", { href: "#/practice" }, "Trade the practice week"))));
 

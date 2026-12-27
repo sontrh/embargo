@@ -84,9 +84,15 @@ export function desk({ key, origins, fetch = globalThis.fetch }) {
     }
     try {
       if (deposits) return say(200, await statusOf(deposits));
-      const reply = await ask(...question);
+      let reply = await ask(...question), text = await reply.text();
+      // Now and then 1Click stumbles over its own bridge. A moment later it works.
+      if (question[0] === "/quote" && (reply.status >= 500 || /deposit address is not included/i.test(text))) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        reply = await ask(...question);
+        text = await reply.text();
+      }
       // Our key has no business in an answer. Should it ever be in one, it stops here.
-      return new Response((await reply.text()).replaceAll(key, ""), { status: reply.status, headers });
+      return new Response(text.replaceAll(key, ""), { status: reply.status, headers });
     } catch {
       return say(502, { message: "1Click does not answer" });
     }

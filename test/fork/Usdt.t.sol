@@ -10,8 +10,8 @@ import {Desk} from "test/Embargo.t.sol";
 contract UsdtForkTest is Desk {
     function test_realUsdtArrives() public {
         vm.createSelectFork(vm.envOr("BSC_RPC_URL", string("https://bsc-rpc.publicnode.com")));
-        embargo = new Embargo(SIGNER);
-        IERC20Metadata real = IERC20Metadata(address(embargo.USDT()));
+        IERC20Metadata real = IERC20Metadata(0x55d398326f99059fF775485246999027B3197955);
+        embargo = new Embargo(SIGNER, real);
         assertEq(real.symbol(), "USDT");
         (uint256 made,) = _read(_offer(1));
         vm.warp(made + 30);

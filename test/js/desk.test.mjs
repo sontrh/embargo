@@ -100,6 +100,18 @@ test("says so when 1Click does not answer", async () => {
   }
 });
 
+test("asks once more when 1Click stumbles, but never sends a signature twice", async () => {
+  let tries = 0;
+  const stumbling = open(async () => (++tries === 1 ? Response.json({ message: "Deposit address is not included in quote response" }, { status: 400 }) : Response.json({ quote: "fine" }, { status: 201 })));
+  const reply = await stumbling(ask("/offer", { kind: "trade", account, keeper, from: "USDT", to: "BNB", amount: "5" }), "me");
+  assert.deepEqual([reply.status, tries, await reply.json()], [201, 2, { quote: "fine" }]);
+
+  tries = 0;
+  const down = open(async () => { tries++; return new Response("{}", { status: 503 }); });
+  await down(ask("/submit", { payload: "{}", signature: `secp256k1:${"2".repeat(87)}` }), "me");
+  assert.equal(tries, 1);
+});
+
 test("stays up when somebody hangs up or sends nonsense", async () => {
   const server = listen(open(), 0);
   await once(server, "listening");

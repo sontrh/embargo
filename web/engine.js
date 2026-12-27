@@ -16,7 +16,7 @@ export class Town {
     town.evm = await createEVM({ common: new Common({ chain: { ...Mainnet, chainId: CHAIN }, hardfork: Hardfork.Prague }) });
     town.time = time;
     await town.evm.stateManager.putCode(createAddressFromString(USDT), hexToBytes(code.playMoney));
-    town.embargo = (await town.run({ data: code.embargo + encodeAbiParameters([{ type: "bytes32" }], [signer]).slice(2) })).created;
+    town.embargo = (await town.run({ data: code.embargo + encodeAbiParameters([{ type: "bytes32" }, { type: "address" }], [signer, USDT]).slice(2) })).created;
     return town;
   }
 

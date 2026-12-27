@@ -90,7 +90,7 @@ The contract cannot read a page, so it takes whatever is filed. Whoever opens th
 
 <sub>1. The median of all two-minute stretches of 30 days on Binance, up to 27 December 2026.</sub>
 
-The result is what came home less what was paid in. What is still inside on the date is lost. That is harsh, and it leaves nothing to argue about.
+The result is what came home less what was paid in. What is still inside on the date counts as lost. That is harsh, and it leaves nothing to argue about. The money itself stays the trader's: the desk sends it home at any time after the date, and the book stays as it is.
 
 Lines that do not count stay in the book, struck out, with the reason beside them.
 
@@ -163,7 +163,7 @@ npm run e2e                                # in a real browser
 ```
 
 - **The contracts**, 41 tests. They run on offers that the real 1Click signed for us in December 2026, and on altered copies of them: any field changed, words slipped in, another account. The Ed25519 verifier also goes through Google's [Wycheproof](https://github.com/C2SP/wycheproof) collection, which was made to break such code, and a hundred signatures by Node.
-- **The JavaScript**, 42 tests: the seal, the pages, the counting rules, the server, and the stand-in for 1Click. What we encrypt to drand opens with drand's own [tlock-js](https://github.com/drand/tlock-js), and the other way round.
+- **The JavaScript**, 43 tests: the seal, the pages, the counting rules, the server, and the stand-in for 1Click. What we encrypt to drand opens with drand's own [tlock-js](https://github.com/drand/tlock-js), and the other way round.
 - **End to end**, two of them. One plays the practice week. The other lives through a whole book on a copy of BNB Chain with the real USDT: begun, paid into, traded with, brought home, and read by a stranger without a wallet after a real round of drand has come.
 - **Do the tests notice?** The contracts were broken on purpose in 63 ways, one at a time: a date that can be in the past, an offer for another account, a signature that is not looked at. The tests caught every one.
 

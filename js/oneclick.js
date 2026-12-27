@@ -29,13 +29,14 @@ const [CHAIN, PRIVATE, OUT] = ["ORIGIN_CHAIN", "CONFIDENTIAL_INTENTS", "DESTINAT
  * The three things that a book does with money, as 1Click wants to be asked. Nothing else gets through here.
  *   fund   the trader's USDT on BNB Chain → the private account
  *   trade  one coin → another, inside the private account
- *   cash   the private account's USDT → the trader, on BNB Chain
+ *   cash   the private account's money → the trader, as USDT on BNB Chain. A book knows only dollars that go home. What
+ *          was left inside after its date may be any coin
  */
 export function request({ kind, account, keeper, from = "USDT", to = "USDT", amount }) {
   for (const address of [account, keeper]) if (!/^0x[0-9a-f]{40}$/.test(address)) throw new Error("not an address, in small letters");
   if (!/^[1-9]\d{0,38}$/.test(amount)) throw new Error("not an amount");
   if (!Object.hasOwn(COINS, from) || !Object.hasOwn(COINS, to)) throw new Error("not a coin we trade");
-  if ((kind === "trade") === (from === to) || (kind !== "trade" && from !== "USDT")) throw new Error("not a pair");
+  if (kind === "trade" ? from === to : to !== "USDT" || (kind === "fund" && from !== "USDT")) throw new Error("not a pair");
   const routes = {
     fund: { depositType: CHAIN, refundTo: keeper, refundType: CHAIN, recipient: account, recipientType: PRIVATE },
     trade: { depositType: PRIVATE, refundTo: account, refundType: PRIVATE, recipient: account, recipientType: PRIVATE },

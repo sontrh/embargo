@@ -21,6 +21,16 @@ const PAGE_GAS = 500_000n; // a little more than a page needs
 const FRESH = 75; // seconds. A page has to be on the chain two minutes after its price was signed
 const WAY = ["PENDING_DEPOSIT", "KNOWN_DEPOSIT_TX", "PROCESSING"];
 
+/** What went home after the date of a book. No page says so, therefore this browser remembers. */
+function gone(number, more) {
+  const name = `embargo-gone-${network.contract}-${number}`;
+  try {
+    const list = JSON.parse(localStorage.getItem(name) ?? "[]");
+    if (more) localStorage.setItem(name, JSON.stringify([...list, more]));
+    return list;
+  } catch { return []; } // a browser that keeps nothing. 1Click does not pay the same money out twice
+}
+
 export function deskPage(root, argument) {
   if (!network.contract || !network.server) { noPress(root, "Your desk"); return () => {}; }
   const number = Number(argument), base = { ...place, book: number };
@@ -49,14 +59,21 @@ export function deskPage(root, argument) {
   /** Read the book as its readers will, and see what 1Click says about it. */
   async function look() {
     book = await readBook(read, number);
-    const pages = pagesWith(keys.reader, book, place), deposits = [...book.payments.map(({ deposit }) => deposit), ...pages.map(({ text }) => { try { return JSON.parse(text).depositAddress; } catch { return ""; } })].filter(Boolean);
+    const pages = pagesWith(keys.reader, book, place), sent = gone(number);
+    const deposits = [...book.payments, ...sent].map(({ deposit }) => deposit).concat(pages.map(({ text }) => { try { return JSON.parse(text).depositAddress; } catch { return ""; } })).filter(Boolean);
     const [statuses, prices, gas, price] = await Promise.all([statusesOf(network.server, deposits), pricesNow().catch(() => market), client.getBalance({ address: book.account }), gasPrice()]);
     market = prices;
     state = { ...replay({ ...book, pages, signer, statusOf: (deposit) => statuses.get(deposit) }), gas, room: Number(gas / (PAGE_GAS * price)) };
     // What is still on its way does not count yet.
     // A trade is handed in seconds after its page. If 1Click still waits for it a minute later, it never got there.
-    state.coming = state.lines.filter(({ kind, time, status }) => WAY.includes(status) && now() - time < (kind === "fund" || status !== WAY[0] ? 900 : 90));
+    const onItsWay = ({ kind, time, status }) => WAY.includes(status) && now() - time < (kind === "fund" || status !== WAY[0] ? 900 : 90);
+    state.coming = state.lines.filter(onItsWay);
     for (const line of state.coming) line.problem = "still on its way";
+    // What went home after the date is in no page.
+    for (const { symbol, amount, deposit, time } of sent) {
+      const status = statuses.get(deposit);
+      if (status === "SUCCESS" || onItsWay({ time, status })) state.left[symbol] = (state.left[symbol] ?? 0n) - BigInt(amount);
+    }
   }
   async function refresh() {
     await look();
@@ -64,7 +81,7 @@ export function deskPage(root, argument) {
   }
 
   function draw() {
-    const date = timeOf(book.round), over = now() > date, has = Object.entries(state.left), left = el("b");
+    const date = timeOf(book.round), over = now() > date, has = Object.entries(state.left).filter(([, amount]) => amount > 0n), left = el("b");
     const total = market && worth(state.lines, now(), (symbol) => market[symbol]), log = el("ol.wire", { hidden: true, "aria-live": "polite" });
     const say = (...text) => { log.hidden = false; const line = el("li", text); log.append(line); return line; };
     clearInterval(timer);
@@ -78,11 +95,11 @@ export function deskPage(root, argument) {
       el("h1", book.name, " ", el("span.small", el("a", { href: `#/book/${number}` }, "as everybody sees it"))),
       el("p", left, over ? "" : `, on ${moment(date)}. What has not come home by then counts as lost.`),
       el("div.two",
-        el("div.desk", el("h3", "Only you see this"),
-          el("p.money", el("b", total ? dollars(total.value) : "…"), state.paidIn > 0n && total ? ` ${percent((total.value / total.paidIn - 1) * 100)}` : "", el("span", state.paidIn ? ` of ${usd(state.paidIn)} paid in` : " Nothing has been paid in yet")),
+        el("div.desk", el("h3", over ? "Still in the private account" : "Only you see this"),
+          !over && el("p.money", el("b", total ? dollars(total.value) : "…"), state.paidIn > 0n && total ? ` ${percent((total.value / total.paidIn - 1) * 100)}` : "", el("span", state.paidIn ? ` of ${usd(state.paidIn)} paid in` : " Nothing has been paid in yet")),
           has.length > 0 && el("table.holdings", el("tbody", has.map(([symbol, amount]) => el("tr", el("th", { scope: "row" }, COINS[symbol].name), el("td", coins(amount, symbol)), el("td", market ? dollars((Number(amount) / 10 ** COINS[symbol].decimals) * market[symbol]) : ""))))),
           state.coming.length > 0 && el("p", el("span.wait"), `${plural(state.coming.length, "payment is", "payments are")} on the way. `, button("Look again", refresh, "button.link")),
-          !over && has.length > 0 && tradeForm(say), log),
+          over ? afterwards(has, say) : has.length > 0 && tradeForm(say), log),
         el("div", !over && payIn(say), !over && state.left.USDT > 0n && bringHome(say), gasMoney(over)))),
       el("section.rule", el("h2", "Your book so far"), state.lines.length ? trades(state.lines) : el("p", "Empty.")));
   }
@@ -98,9 +115,7 @@ export function deskPage(root, argument) {
     if (filed - Date.parse(answer.timestamp) / 1000 > 120) throw new Error("The chain was slow, and the page came too late to count. Nothing was traded. Ask for a new price.");
     say("Filed. Now the trade itself.");
     try {
-      const { intent } = await ask(network.server, "/intent", { account: book.account, deposit: answer.quote.depositAddress });
-      const { payload, signature: signed } = await signIntent(intent.payload, toHex(keys.account), answer);
-      await ask(network.server, "/submit", { payload, signature: signed });
+      await handIn(answer);
     } catch (error) {
       await refresh().catch(() => {});
       throw new Error(`${error.message} The page is in the book already, but a trade that never happened does not count.`);
@@ -108,12 +123,18 @@ export function deskPage(root, argument) {
     await arrive(answer.quote.depositAddress, say, question.kind === "cash" ? "The money is in your wallet." : "Done.");
   }
 
+  /** Signs for one transfer out of the private account, to the address in the offer. */
+  async function handIn(answer) {
+    const { intent } = await ask(network.server, "/intent", { account: book.account, deposit: answer.quote.depositAddress });
+    await ask(network.server, "/submit", await signIntent(intent.payload, toHex(keys.account), answer));
+  }
+
   async function arrive(deposit, say, words) {
     const line = say(el("span.wait"), "1Click is carrying it out…");
     for (let i = 0; i < 100 && alive; i++) {
       const status = (await statusesOf(network.server, [deposit]).catch(() => new Map())).get(deposit);
       if (status === "SUCCESS") { show(line, words); await wait(1000); await refresh(); return toast(words); }
-      if (status === "REFUNDED" || status === "FAILED") { await refresh(); throw new Error("1Click could not carry it out, and gave the money back. The page stays in the book, and will not count."); }
+      if (status === "REFUNDED" || status === "FAILED") { await refresh(); throw new Error(`1Click could not carry it out, and gave the money back.${now() < timeOf(book.round) ? " The page stays in the book, and will not count." : ""}`); }
       await wait(3000);
     }
     if (alive) throw new Error("This takes longer than usual. Look again in a few minutes.");
@@ -124,6 +145,30 @@ export function deskPage(root, argument) {
     const answer = await ask(network.server, "/offer", { account: book.account, keeper: book.keeper, ...question, amount: String(question.amount) });
     if (!genuine(signedText(answer), signatureOf(answer), signer)) throw new Error("1Click has not signed this price. Nothing was done.");
     return answer;
+  }
+
+  /** Shows a price, and for how long it is good. */
+  function propose(offer, { from, to = "USDT" }, { quote, timestamp }, words, accept) {
+    const cost = (1 - quote.amountOutUsd / quote.amountInUsd) * 100, until = Date.parse(timestamp) / 1000 + FRESH, clockLeft = el("span.small");
+    const beat = setInterval(() => { const s = until - now(); clockLeft.textContent = s > 0 ? `Good for ${Math.ceil(s)} s` : "Too old"; if (s <= 0 || !alive) { clearInterval(beat); yes.disabled = true; } }, 500);
+    const yes = button(words, async () => { clearInterval(beat); offer.hidden = true; await accept(); });
+    show(offer, el("p", el("b", `${coins(quote.amountIn, from)} for ${coins(quote.amountOut, to)}`), `. That is ${cost > 0 ? `${cost.toFixed(2)}% under` : `${(-cost).toFixed(2)}% over`} the market by 1Click's own prices.`), el("p.buttons", yes, clockLeft));
+    offer.hidden = false;
+  }
+
+  /** The book is closed, but what stayed inside is still the trader's. It goes home without a page. */
+  function afterwards(has, say) {
+    if (!has.length) return el("p", "Nothing.");
+    const offer = el("div.offer", { hidden: true });
+    return el("div.trade", el("p", "The book counts this as lost, but it is still yours. It goes back to your wallet as USDT, and no page is written about it."),
+      el("p.buttons", has.map(([symbol, amount]) => button(`Send ${coins(amount, symbol)} home`, async () => {
+        const question = { kind: "cash", from: symbol, amount }, answer = await price(question), deposit = answer.quote.depositAddress;
+        propose(offer, question, answer, "Send it", async () => {
+          gone(number, { symbol, amount: String(amount), deposit, time: now() });
+          await handIn(answer);
+          await arrive(deposit, say, "The money is in your wallet.");
+        });
+      }))), offer);
   }
 
   function tradeForm(say) {
@@ -141,12 +186,8 @@ export function deskPage(root, argument) {
         if (from.value === to.value) throw new Error("Choose two different coins.");
         const units = parseUnits(amount.value.trim(), COINS[from.value].decimals);
         if (units <= 0n || units > state.left[from.value]) throw new Error("You do not have that much.");
-        const question = { kind: "trade", from: from.value, to: to.value, amount: units }, answer = await price(question), { quote } = answer;
-        const cost = (1 - quote.amountOutUsd / quote.amountInUsd) * 100, until = Date.parse(answer.timestamp) / 1000 + FRESH, clockLeft = el("span.small");
-        const beat = setInterval(() => { const s = until - now(); clockLeft.textContent = s > 0 ? `Good for ${Math.ceil(s)} s` : "Too old"; if (s <= 0 || !alive) { clearInterval(beat); accept.disabled = true; } }, 500);
-        const accept = button("File it and trade", async () => { clearInterval(beat); offer.hidden = true; await carryOut(question, answer, say); });
-        show(offer, el("p", el("b", `${coins(quote.amountIn, question.from)} for ${coins(quote.amountOut, question.to)}`), `. That is ${cost > 0 ? `${cost.toFixed(2)}% under` : `${(-cost).toFixed(2)}% over`} the market by 1Click's own prices.`), el("p.buttons", accept, clockLeft));
-        offer.hidden = false;
+        const question = { kind: "trade", from: from.value, to: to.value, amount: units }, answer = await price(question);
+        propose(offer, question, answer, "File it and trade", () => carryOut(question, answer, say));
       })), offer);
   }
 
@@ -186,7 +227,8 @@ export function deskPage(root, argument) {
 
   function gasMoney(over) {
     const bnb = Number(formatUnits(state.gas, 18)).toLocaleString("en", { maximumSignificantDigits: 3 });
-    return el("div.trade", el("h3", "Gas for the pages"), el("p", `${bnb} BNB in the book's own account, enough for ${state.room > 999 ? "a thousand pages and more" : state.room ? plural(state.room, "more page") : "no more pages"}.`),
+    return el("div.trade", el("h3", "Gas for the pages"),
+      el("p", `${bnb} BNB in the book's own account${over ? "" : `, enough for ${state.room > 999 ? "a thousand pages and more" : state.room ? plural(state.room, "more page") : "no more pages"}`}.`),
       el("p.buttons", !over && button("Send 0.001 BNB more", async () => { await sendMoney(book.account, GAS_MONEY); await refresh(); }, state.room > 5 ? "button.quiet" : "button"),
         state.gas > 0n && button("Send the rest home", async () => { await accountWallet(toHex(keys.account)).empty(book.keeper); await refresh(); }, "button.quiet")));
   }

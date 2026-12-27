@@ -56,6 +56,19 @@ test("takes money in when it is there, trades it, and pays it out", async () => 
   assert.ok(BigInt(back.quote.amountOut) > 99n * DOLLAR && BigInt(back.quote.amountOut) < 100n * DOLLAR);
 });
 
+test("pays out a coin in dollars, too", async () => {
+  const paid = [], { quote, accept, statusOf } = open({ there: 100n * DOLLAR, pay: async (...all) => paid.push(all) });
+  await statusOf(await quote("fund", 100n * DOLLAR));
+  const coin = await quote("trade", 100n * DOLLAR, "USDT", "BNB");
+  await accept(coin);
+  await settled();
+  const home = await quote("cash", coin.quote.amountOut, "BNB");
+  await accept(home);
+  await settled();
+  assert.deepEqual(paid, [[keeper, BigInt(home.quote.amountOut)]]);
+  assert.ok(paid[0][1] > 99n * DOLLAR && paid[0][1] < 100n * DOLLAR);
+});
+
 test("carries nothing out twice, without the money, or for somebody else", async () => {
   const { quote, accept, statusOf } = open({ there: 100n * DOLLAR }), offer = await quote("trade", 60n * DOLLAR, "USDT", "BNB");
   assert.match((await accept(offer)).message, /does not have that much/);

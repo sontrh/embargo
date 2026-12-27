@@ -29,11 +29,13 @@ test("a book asks for three things", () => {
   assert.deepEqual(short(trade), ["CONFIDENTIAL_INTENTS", account, "CONFIDENTIAL_INTENTS", account, "CONFIDENTIAL_INTENTS"]);
   assert.deepEqual(short(cash), ["CONFIDENTIAL_INTENTS", account, "CONFIDENTIAL_INTENTS", keeper, "DESTINATION_CHAIN"]);
   assert.deepEqual([trade.originAsset, trade.destinationAsset], [COINS.ZEC.asset, COINS.BNB.asset]);
+  const left = request({ kind: "cash", ...all, from: "ZEC" }); // what was left inside after the date
+  assert.deepEqual([short(left), left.originAsset, left.destinationAsset], [short(cash), COINS.ZEC.asset, COINS.USDT.asset]);
   for (const each of [fund, trade, cash]) assert.deepEqual([each.slippageTolerance, each.swapType, each.dry], [0, "EXACT_INPUT", false]);
   for (const [name, { asset }] of Object.entries(COINS)) assert.equal(symbolOf(asset), name);
 
   for (const wrong of [
-    { kind: "steal" }, { kind: "toString" }, { kind: "trade" }, { kind: "trade", from: "BNB", to: "BNB" }, { kind: "fund", to: "BNB" }, { kind: "cash", from: "BNB" },
+    { kind: "steal" }, { kind: "toString" }, { kind: "trade" }, { kind: "trade", from: "BNB", to: "BNB" }, { kind: "fund", to: "BNB" }, { kind: "fund", from: "BNB" }, { kind: "cash", to: "BNB" },
     { kind: "cash", from: "BNB", to: "BNB" }, { kind: "trade", from: "BNB", to: "PEPE" }, { kind: "trade", from: "constructor", to: "BNB" }, { kind: "fund", amount: "0" },
     { kind: "fund", amount: "1.5" }, { kind: "fund", amount: "-1" }, { kind: "fund", amount: `1${"0".repeat(39)}` }, { kind: "fund", account: "0x12" }, { kind: "fund", keeper: keeper.toUpperCase() },
   ]) assert.throws(() => request({ ...all, ...wrong }), /^Error: not /, JSON.stringify(wrong));

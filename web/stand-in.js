@@ -18,8 +18,8 @@ const COST = 0.003;
  */
 export function offer(question, prices, time) {
   const { kind, account, keeper, from = "USDT", to = "USDT", amount } = question, quoteRequest = request({ kind, account, keeper, from, to, amount });
-  const worth = Number(formatUnits(BigInt(amount), COINS[from].decimals)) * prices[from], gets = kind === "trade" ? worth * (1 - COST) : worth;
-  const amountOut = kind === "trade" ? BigInt(Math.round(gets / prices[to] * 1e6)) * 10n ** BigInt(COINS[to].decimals) / 1_000_000n : BigInt(amount);
+  const worth = Number(formatUnits(BigInt(amount), COINS[from].decimals)) * prices[from], gets = from === to ? worth : worth * (1 - COST);
+  const amountOut = from === to ? BigInt(amount) : BigInt(Math.round(gets / prices[to] * 1e6)) * 10n ** BigInt(COINS[to].decimals) / 1_000_000n;
   const at = (seconds) => new Date((time + seconds) * 1000).toISOString(), deadline = at(3 * 86_400 + (kind === "fund" ? 7200 : 600));
   const quote = {
     amountIn: amount, amountInFormatted: formatUnits(BigInt(amount), COINS[from].decimals), amountInUsd: worth.toFixed(12), minAmountIn: amount,

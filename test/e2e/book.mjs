@@ -75,7 +75,8 @@ await page.reload();
 await press("Connect wallet");
 await press("Sit down at your desk");
 await page.locator(".holdings").getByText("Zcash").waitFor();
-await trade("ZEC", "USDT");
+await page.getByLabel("Give").selectOption("ZEC");
+await trade("ZEC", "USDT", (Number(await page.getByLabel("How much").inputValue()) * 0.9).toFixed(6)); // a tenth is forgotten
 await page.locator(".trades").getByText(/Sold .* ZEC/).waitFor();
 await trade("BNB", "USDT");
 await page.locator(".trades").getByText(/Sold .* BNB/).waitFor();
@@ -83,10 +84,10 @@ await shot("desk-traded");
 await press("Bring the dollars home");
 await page.locator(".trades").getByText(/Took \$\d+ home/).waitFor();
 const home = await balanceOf(trader.account.address);
-assert.ok(home > 997n * 10n ** 18n && home < 998n * 10n ** 18n, String(home)); // 400 dollars went through two swaps at 0.3%
+assert.ok(home > 981n * 10n ** 18n && home < 984n * 10n ** 18n, String(home)); // 400 dollars went through two swaps at 0.3%, and 15 stayed inside
 await press("Send the rest home");
 await page.getByText(/^0(\.0+\d+)? BNB in the book's own account, enough for no more pages/).waitFor();
-log("everything is home again");
+log("almost everything is home again");
 
 // A stranger, with no wallet.
 const reader = await page.context().browser().newPage({ viewport: { width: 1200, height: 900 } });
@@ -104,15 +105,29 @@ await reader.goto(`${url}#/book/0`);
 log("a stranger sees five black bars, and waits", Math.round(date - Date.now() / 1000), "s");
 await reader.getByText("How this page knows").waitFor({ timeout: 200_000 });
 await reader.getByText("1Click confirms").waitFor();
-assert.match(await reader.locator("#book-page h1").innerText(), /^Seen in a browser loses 0\.6%$/);
+assert.match(await reader.locator("#book-page h1").innerText(), /^Seen in a browser loses 4\.\d%$/);
 assert.equal(await reader.locator(".trades tbody tr").count(), 6);
 assert.equal(await reader.locator(".trades tr.void").count(), 0);
 await reader.locator(".chart svg").waitFor();
 await reader.waitForTimeout(500);
 await shot("open", reader);
 await reader.goto(`${url}#/books`);
-await reader.locator("#books .ranking").getByText("−0.6%").waitFor();
+await reader.locator("#books .ranking").getByText(/^−4\.\d%$/).waitFor();
 await shot("books-open", reader);
+// What was forgotten counts as lost. It still belongs to the trader, and it comes home without a page.
+await page.goto(`${url}#/desk/0`);
+await page.getByText("The date has come.").waitFor();
+await shot("desk-over");
+await page.getByRole("button", { name: /^Send [\d.]+ ZEC home$/ }).click();
+await press("Send it");
+await page.locator(".desk").getByText("Nothing.").waitFor();
+const all = await balanceOf(trader.account.address);
+assert.ok(all > 997n * 10n ** 18n && all < 998n * 10n ** 18n, String(all));
+await page.reload();
+await press("Connect wallet");
+await press("Sit down at your desk");
+await page.locator(".desk").getByText("Nothing.").waitFor();
+log("the rest came home after the date");
 await page.goto(`${url}#/book/0`);
 await press("Put it on the chain");
 await page.getByText("can now be read without drand").waitFor();

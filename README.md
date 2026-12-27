@@ -164,7 +164,7 @@ npm run e2e                                # in a real browser
 
 - **The contracts**, 41 tests. They run on offers that the real 1Click signed for us in December 2026, and on altered copies of them: any field changed, words slipped in, another account. The Ed25519 verifier also goes through Google's [Wycheproof](https://github.com/C2SP/wycheproof) collection, which was made to break such code, and a hundred signatures by Node.
 - **The JavaScript**, 45 tests: the seal, the pages, the counting rules, the server, and the stand-in for 1Click. What we encrypt to drand opens with drand's own [tlock-js](https://github.com/drand/tlock-js), and the other way round.
-- **End to end**, two of them. One plays the practice week. The other lives through a whole book on a copy of BNB Chain with the real USDT: begun, paid into, traded with, brought home, and read by a stranger without a wallet after a real round of drand has come.
+- **End to end**, two of them. One plays the practice week. The other lives through a whole book on a copy of BNB Chain with the real USDT: begun, paid into, traded with, brought home, and read by a stranger without a wallet after a real round of drand has come. The wallet in it treats the page as MetaMask does.
 - **Do the tests notice?** The contracts were broken on purpose in 63 ways, one at a time: a date that can be in the past, an offer for another account, a signature that is not looked at. The tests caught every one.
 
 ## What works today

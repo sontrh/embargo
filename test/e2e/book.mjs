@@ -2,11 +2,12 @@
 // has come. The chain is a copy of BNB Chain, the date is a real round of drand, and only 1Click is a stand-in.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { numberToHex } from "viem";
 import { request } from "../../js/oneclick.js";
 import { offer } from "../../web/stand-in.js";
+import { moment } from "../../web/ui.js";
 import { openSite } from "./browser.mjs";
 import { setStage } from "./stage.mjs";
+import { giveWallet } from "./wallet.mjs";
 
 const PORT = 8595, SITE = 8593, stage = await setStage(PORT, `http://127.0.0.1:${SITE}`), { client, person, balanceOf, log } = stage;
 execFileSync(process.execPath, [new URL("../../web/build.mjs", import.meta.url).pathname], { env: { ...process.env, NETWORKS: stage.networks }, stdio: "inherit" });
@@ -19,27 +20,16 @@ process.on("uncaughtException", async (error) => {
 });
 const press = (name) => page.getByRole("button", { name, exact: true }).click();
 
-// A wallet, as browsers offer them. It says yes to everything and keeps a list of what it was asked.
-const trader = await person("0.05", "1000"), asked = [];
+const trader = await person("0.05", "1000");
 let moody = true;
-await page.exposeFunction("askWallet", async (method, params = []) => {
-  asked.push(method);
-  if (method === "eth_requestAccounts" || method === "eth_accounts") return [trader.account.address];
-  if (method === "eth_chainId") return numberToHex(56);
-  if (method === "personal_sign") return trader.account.signMessage({ message: moody ? `${Math.random()}` : { raw: params[0] } });
-  if (method === "eth_sendTransaction") {
-    const [{ to, data, value, gas }] = params;
-    return trader.wallet.sendTransaction({ to, data, value: value && BigInt(value), gas: gas && BigInt(gas) });
-  }
-  return client.request({ method, params });
-});
-await page.addInitScript(() => { window.ethereum = { request: ({ method, params }) => window.askWallet(method, params), on() {} }; });
+const { asked } = await giveWallet(page, [trader], { chainId: 56, client, sign: (account, raw) => account.signMessage({ message: moody ? `${Math.random()}` : { raw } }) });
 
 await page.goto(`${url}#/begin`);
 await page.getByLabel("Name").fill("Seen in a browser");
 await page.getByLabel("Opens on").selectOption("other");
 const date = Math.ceil((Date.now() / 1000 + 120) / 60) * 60;
-await page.getByLabel("Date and time in UTC").fill(new Date(date * 1000).toISOString().slice(0, 16));
+await page.getByLabel("Date and time").fill(await page.evaluate((time) => { const d = new Date(time * 1000); return new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); }, date)); // by the visitor's own clock
+await page.getByText(`That is ${moment(date)}.`).waitFor();
 await shot("begin-form");
 // With a wallet that signs differently each time, the keys would be lost with the page, and the money with them.
 await press("Begin the book");
@@ -73,8 +63,7 @@ await trade("USDT", "ZEC", 150);
 await page.locator(".trades").getByText(/Bought .* ZEC for \$150/).waitFor();
 log("traded twice, in private");
 // Everything in this browser is gone. The same signature brings the desk back.
-await page.reload();
-await press("Connect wallet");
+await page.reload(); // the wallet knows this page by now
 await press("Sit down at your desk");
 await page.locator(".holdings").getByText("Zcash").waitFor();
 await page.getByLabel("Give").selectOption("ZEC");
@@ -140,7 +129,6 @@ await page.locator(".desk").getByText("Nothing.").waitFor();
 const all = await balanceOf(trader.account.address);
 assert.ok(all > 997n * 10n ** 18n && all < 998n * 10n ** 18n, String(all));
 await page.reload();
-await press("Connect wallet");
 await press("Sit down at your desk");
 await page.locator(".desk").getByText("Nothing.").waitFor();
 log("the rest came home after the date");

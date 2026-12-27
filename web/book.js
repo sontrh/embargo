@@ -6,7 +6,7 @@ import { worth } from "../js/replay.js";
 import { noPress, reader, resultOf } from "./books.js";
 import { chart, daily, headline, percent, trades, usd } from "./print.js";
 import { busy, button, clock, el, moment, plural, shortDay, show, stamp, toast } from "./ui.js";
-import { address, connectWallet, link, network, place, read, send } from "./wallet.js";
+import { address, connectWallet, greeted, link, network, place, read, send } from "./wallet.js";
 
 const now = () => Date.now() / 1000;
 
@@ -14,7 +14,7 @@ export async function bookPage(root, argument) {
   if (!network.contract) return noPress(root, "The books");
   const number = Number(argument);
   show(root, busy("Reading the chain…"));
-  const all = await readBooks(read), found = all.find((book) => book.number === number);
+  const [all] = await Promise.all([readBooks(read), greeted()]), found = all.find((book) => book.number === number);
   if (!found) return show(root, el("section.plain", el("h1", "No such book"), el("p", el("a", { href: "#/books" }, "All the books"))));
   const others = all.filter(({ keeper, number: n }) => keeper === found.keeper && n !== number);
   let timer, alive = true;

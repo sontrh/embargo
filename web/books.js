@@ -3,7 +3,7 @@ import { readBook, readBooks } from "../js/chain.js";
 import { timeOf } from "../js/drand.js";
 import { percent, usd } from "./print.js";
 import { busy, clock, el, helper, moment, plural, short, show } from "./ui.js";
-import { address, network, place, read, signer } from "./wallet.js";
+import { address, greeted, network, place, read, signer } from "./wallet.js";
 
 let worker;
 const results = new Map(); // of the books that have opened. They do not change any more.
@@ -30,7 +30,7 @@ const bars = (n) => el("span.bars", Array.from({ length: Math.min(n, 24) }, (_, 
 export async function booksPage(root) {
   if (!network.contract) return noPress(root, "The books");
   show(root, busy("Reading the chain…"));
-  const books = (await readBooks(read)).map((book) => ({ ...book, date: timeOf(book.round) })), now = Date.now() / 1000;
+  const [all] = await Promise.all([readBooks(read), greeted()]), books = all.map((book) => ({ ...book, date: timeOf(book.round) })), now = Date.now() / 1000;
   if (!books.length) return show(root, el("section.plain", el("h1", "The books"), el("p.standfirst", "No book has begun yet."), el("p.buttons", el("a.button", { href: "#/begin" }, "Begin the first one"))));
 
   const editions = [...Map.groupBy(books, ({ date }) => date)].map(([date, list]) => ({ date, list }));

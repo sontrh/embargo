@@ -5,11 +5,12 @@ import { roundAt, timeOf } from "../js/drand.js";
 import { addressOf, keysFrom, message } from "../js/key.js";
 import { noPress, reader } from "./books.js";
 import { button, clock, day, el, moment, show } from "./ui.js";
+import { testnet } from "./network.js";
 import { connectWallet, network, place, read, send, signMessage } from "./wallet.js";
 
 /** Enough for about fifty pages at the usual price of gas. What is left over goes home from the desk. */
 export const GAS_MONEY = parseEther("0.001");
-const HOUR = 3600, WEEK = 7 * 86_400;
+const WEEK = 7 * 86_400;
 /** The keys of the books of this visit, by number. They are nowhere else: another visit needs another signature. */
 export const seats = new Map();
 
@@ -32,11 +33,14 @@ export const ordinalOf = (books, keeper, number) => books.filter((book) => book.
 export function beginPage(root) {
   if (!network.contract || !network.server) return noPress(root, "Begin a book");
   const name = el("input", { id: "name", maxLength: 60, required: true, placeholder: "What it says on the front page", autocomplete: "off" });
-  const date = el("select", { id: "date" }, editions().map((time) => el("option", { value: time }, `${day(time)}, noon UTC`)), el("option", { value: "hour" }, "In one hour, to try it out"), el("option", { value: "other" }, "Another date"));
-  const other = el("input", { id: "other", type: "datetime-local", hidden: true, "aria-label": "Date and time in UTC" });
-  date.addEventListener("change", () => { other.hidden = date.value !== "other"; });
+  const date = el("select", { id: "date" }, testnet && el("option", { value: "+600" }, "In ten minutes, to try it out"), editions().map((time) => el("option", { value: time }, `${day(time)}, noon UTC`)),
+    el("option", { value: "+3600" }, "In one hour, to try it out"), el("option", { value: "other" }, "Another date"));
+  const other = el("input", { id: "other", type: "datetime-local", hidden: true, "aria-label": "Date and time" }), inUTC = el("p.small", { hidden: true });
+  const told = () => { other.hidden = inUTC.hidden = date.value !== "other"; inUTC.textContent = `By your own clock.${other.value ? ` That is ${moment(Date.parse(other.value) / 1000)}.` : ""}`; };
+  date.addEventListener("change", told);
+  other.addEventListener("input", told);
   const chosen = () => {
-    const time = date.value === "hour" ? Date.now() / 1000 + HOUR : date.value === "other" ? Date.parse(`${other.value}:00Z`) / 1000 : Number(date.value);
+    const time = date.value === "other" ? Date.parse(other.value) / 1000 : date.value.startsWith("+") ? Date.now() / 1000 + Number(date.value) : Number(date.value);
     if (!(time > Date.now() / 1000 + 60)) throw new Error("Choose a date that is still to come.");
     return time;
   };
@@ -66,7 +70,7 @@ export function beginPage(root) {
     el("div.two",
       el("form", { onsubmit: (event) => event.preventDefault() },
         el("label", { htmlFor: "name" }, "Name"), name,
-        el("label", { htmlFor: "date" }, "Opens on"), date, other,
+        el("label", { htmlFor: "date" }, "Opens on"), date, other, inUTC,
         el("p.buttons", go), wire),
       el("div", el("h3", "What will happen"),
         el("ol.steps",

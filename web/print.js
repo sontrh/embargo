@@ -49,9 +49,12 @@ const nice = (span) => [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000, 5000
 export function chart(series, times, { shift = 0, label }) {
   const root = el("figure.chart"), low = Math.min(0, ...series.flatMap(({ values }) => values)), high = Math.max(0, ...series.flatMap(({ values }) => values));
   const step = nice(high - low), [from, to] = [Math.floor(low / step) * step, Math.ceil(high / step) * step || step];
+  const pen = document.createElement("canvas").getContext("2d");
   const draw = () => {
     const width = Math.max(300, root.clientWidth || 640), narrow = width < 560, height = narrow ? 260 : 320;
-    const pad = { top: 14, right: narrow ? 104 : 150, bottom: 30, left: 58 }, last = times.length - 1;
+    pen.font = `700 ${getComputedStyle(document.documentElement).fontSize} "Old Standard", serif`;
+    const names = Math.ceil(Math.max(...series.map(({ name }) => pen.measureText(name).width)));
+    const pad = { top: 14, right: Math.max(names + 22, narrow ? 0 : 150), bottom: 30, left: 58 }, last = times.length - 1;
     const x = (i) => pad.left + (i / last) * (width - pad.left - pad.right), y = (v) => pad.top + ((to - v) / (to - from)) * (height - pad.top - pad.bottom);
     const picture = svg("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "img", tabindex: 0, "aria-label": `${label}: ${series.map(({ name, values }) => `${name} ${percent(values.at(-1))}`).join(", ")}` });
     for (let v = from; v <= to + 1e-9; v += step) {
@@ -100,7 +103,8 @@ export function chart(series, times, { shift = 0, label }) {
     root.replaceChildren(picture, tip);
   };
   let seen = 0;
-  new ResizeObserver(() => { if (root.clientWidth && Math.abs(root.clientWidth - seen) > 2) { seen = root.clientWidth; draw(); } }).observe(root);
+  // Drawn in the next frame: an observer that changes the size of what it observes is told off for it.
+  new ResizeObserver(() => requestAnimationFrame(() => { if (root.clientWidth && Math.abs(root.clientWidth - seen) > 2) { seen = root.clientWidth; draw(); } })).observe(root);
   return root;
 }
 

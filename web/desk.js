@@ -14,7 +14,7 @@ import { noPress } from "./books.js";
 import { testnet } from "./network.js";
 import { coins, dollars, percent, trades, usd } from "./print.js";
 import { busy, button, clock, el, moment, plural, show, toast, wait } from "./ui.js";
-import { accountWallet, address, client, connectWallet, gasPrice, link, network, onWallet, place, read, send, sendMoney, signer } from "./wallet.js";
+import { accountWallet, address, chooseWallet, client, connectWallet, gasPrice, link, network, onWallet, place, read, send, sendMoney, signer } from "./wallet.js";
 
 const now = () => Date.now() / 1000;
 const PAGE_GAS = 500_000n; // a little more than a page needs
@@ -43,7 +43,7 @@ export function deskPage(root, argument) {
     if (!found) return show(root, el("section.plain", el("h1", "No such book")));
     const plain = (...rest) => show(root, el("section.plain", el("h1", found.name), rest));
     if (!address()) return plain(el("p", "Your desk opens with the wallet that began this book."), el("p.buttons", button("Connect wallet", connectWallet)));
-    if (address() !== found.keeper) return plain(el("p", "This book was begun by another wallet, ", link("address", found.keeper), "."), el("p.buttons", el("a.button.quiet", { href: `#/book/${number}` }, "See the book")));
+    if (address() !== found.keeper) return plain(el("p", "This book was begun by another wallet, ", link("address", found.keeper), "."), el("p.buttons", button("Change the wallet", chooseWallet), el("a.button.quiet", { href: `#/book/${number}` }, "See the book")));
     keys = seats.get(number);
     if (!keys) {
       return plain(el("p", "Sign the same sentence as at the beginning, and your browser has the keys of this book again. They are kept nowhere."), el("p.buttons", button("Sit down at your desk", async () => {

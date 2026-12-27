@@ -48,6 +48,7 @@ export function beginPage(root) {
 
   const go = button("Begin the book", async () => {
     if (!name.value.trim()) throw new Error("Give the book a name.");
+    if (new TextEncoder().encode(name.value.trim()).length > 64) throw new Error("That name is too long. Letters with accents count for two or three.");
     const time = chosen(), round = roundAt(time);
     wire.replaceChildren();
     const keeper = await connectWallet(), ordinal = ordinalOf(await readBooks(read, 10_000), keeper);

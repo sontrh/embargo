@@ -22,7 +22,7 @@ const press = (name) => page.getByRole("button", { name, exact: true }).click();
 
 const trader = await person("0.05", "1000");
 let moody = true;
-const { asked } = await giveWallet(page, [trader], { chainId: 56, client, sign: (account, raw) => account.signMessage({ message: moody ? `${Math.random()}` : { raw } }) });
+const wallet = await giveWallet(page, [trader], { chainId: 56, client, sign: (account, raw) => account.signMessage({ message: moody ? `${Math.random()}` : { raw } }) });
 
 await page.goto(`${url}#/begin`);
 await page.getByLabel("Name").fill("Seen in a browser");
@@ -33,8 +33,9 @@ await page.getByText(`That is ${moment(date)}.`).waitFor();
 await shot("begin-form");
 // With a wallet that signs differently each time, the keys would be lost with the page, and the money with them.
 await press("Begin the book");
+await wallet.pickWrong(() => press("Begin the book"));
 await page.getByText("signs the same sentence differently each time").waitFor();
-assert.ok(!asked.includes("eth_sendTransaction"));
+assert.ok(!wallet.asked.includes("eth_sendTransaction"));
 moody = false;
 await press("Begin the book");
 await page.getByRole("heading", { name: "Seen in a browser" }).waitFor();
@@ -136,8 +137,8 @@ await page.goto(`${url}#/book/0`);
 await press("Put it on the chain");
 await page.getByText("can now be read without drand").waitFor();
 assert.ok((await client.readContract({ address: stage.contract, abi: (await import("../../js/chain.js")).abi, functionName: "books", args: [0n, 1n] }))[0][0].key > 0n);
-assert.ok(!asked.some((method) => /sign/i.test(method) && method !== "personal_sign"), "the page asks for plain signatures only");
+assert.ok(!wallet.asked.some((method) => /sign/i.test(method) && method !== "personal_sign"), "the page asks for plain signatures only");
 assert.deepEqual(errors, []);
 await close();
-log("done, with", asked.filter((method) => method === "eth_sendTransaction").length, "transactions of the wallet");
+log("done, with", wallet.asked.filter((method) => method === "eth_sendTransaction").length, "transactions of the wallet");
 process.exit(0);

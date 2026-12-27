@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
+import net from "node:net";
 import { test } from "node:test";
 import { request as shape } from "../../js/oneclick.js";
 import { desk } from "../../server/desk.js";
+import { listen } from "../../server/http.js";
 
 const key = "a.partner.key", home = "https://our.site", [account, keeper] = [`0x${"a1".repeat(20)}`, `0x${"b2".repeat(20)}`], deposit = "0f".repeat(32);
 let asked;
@@ -95,4 +98,22 @@ test("says so when 1Click does not answer", async () => {
     assert.equal(reply.status, 502);
     assert.deepEqual(await reply.json(), { message: "1Click does not answer" });
   }
+});
+
+test("stays up when somebody hangs up or sends nonsense", async () => {
+  const server = listen(open(), 0);
+  await once(server, "listening");
+  const { port } = server.address(), say = async (words) => {
+    const socket = net.connect(port, "127.0.0.1").on("error", () => {});
+    socket.write(words);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    socket.destroy();
+  };
+  await say('POST /offer HTTP/1.1\r\nhost: x\r\ncontent-length: 500\r\n\r\n{"kind"');
+  await say("TRACE / HTTP/1.1\r\nhost: x\r\n\r\n");
+  const reply = await fetch(`http://127.0.0.1:${port}/intent`, { method: "POST", headers: { origin: home }, body: JSON.stringify({ account, deposit }) });
+  assert.equal(reply.status, 201);
+  assert.equal(reply.headers.get("access-control-allow-origin"), home);
+  server.closeAllConnections();
+  server.close();
 });

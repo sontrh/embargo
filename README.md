@@ -10,6 +10,10 @@
   <a href="https://github.com/sontrh/embargo/actions/workflows/ci.yml"><img src="https://github.com/sontrh/embargo/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
 </p>
 
+<p align="center">
+  <img src="docs/story.jpg" alt="How it works, in four pictures. 1: Set a date, and begin a book. 2: Trade in private, BNB Chain gets locked pages. 3: Anybody can check today that it will open. 4: It opens by itself, good or bad." width="860">
+</p>
+
 Embargo is for traders who want to be believed. You trade on [Confidential Intents](https://docs.near-intents.org), where nobody can see it. Every trade is filed on BNB Chain as a locked page, with the price that 1Click signed for it. The key to the pages is sealed until a date you choose at the start. On that date the whole book opens. Nobody can open it before, and nobody can keep it shut, not even you.
 
 **[Trade the practice week](https://sontrh.github.io/embargo/#/practice)**: a real week of prices in a minute and a half, against two rivals, with the real contract in your browser. No wallet, no money.

@@ -163,7 +163,7 @@ button.tab:hover:not(:disabled) { background: none; color: var(--red); box-shado
 
 /* Real books */
 .strip { border-top: 1px solid var(--ink); padding: 14px 0; } .strip p { margin: 0; max-width: none; text-align: center; } .strip b { color: var(--red); }
-.plain, .book { padding: 34px 0 40px; } .plain h1, .book h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); }
+.plain, .book, main > div > p:only-child { padding: 34px 0 40px; } .plain h1, .book h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); }
 .terms p { max-width: 74ch; }
 .notice { margin-bottom: 30px; } .notice header { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--ink); margin-bottom: 12px; } .notice h3 { border: 0; margin: 0; padding: 0 0 4px; } .notice .left { white-space: nowrap; }
 .book .masthead { text-align: left; min-height: 20px; } .book .kicker { padding: 0; border: 0; } .book .headline { text-align: left; margin: 0 0 12px; } .book .stamp { position: static; display: inline-block; rotate: -2.5deg; margin: 6px 0 26px; background: none; }

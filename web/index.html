@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Embargo: trading records that open by themselves</title>
+<meta name="description" content="Trade in private on NEAR's Confidential Intents. Your record opens by itself on a date set in advance, good or bad. Nobody can open it sooner, and nobody can keep it shut.">
+<meta property="og:title" content="The Embargo">
+<meta property="og:description" content="Trade in private. The record opens by itself, on a date set in advance, good or bad.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<div class="sheet">
+<header class="top">
+  <p class="ear">All the trades,<br>the good ones and<br>the other ones.</p>
+  <a class="title" href="#/">The Embargo</a>
+  <p class="ear right" id="ear">No trade shown<br>before its time,<br>none held back after.</p>
+  <p class="dateline"><span>Trading records that open by themselves</span><span id="today"></span><span>Price: nothing</span></p>
+  <nav>
+    <a href="#/">Front page</a>
+    <a href="#/practice">Practice week</a>
+    <a href="#/books">The books</a>
+    <a href="#/begin">Begin a book</a>
+    <a href="#/terms">Terms</a>
+    <a href="https://github.com/sontrh/embargo">Code</a>
+  </nav>
+</header>
+
+<main id="front" data-view>
+  <section class="lead">
+    <div>
+      <h1>Trade in private. The record opens by itself.</h1>
+      <p class="standfirst">On a date that was fixed before the first trade, and whether it went well or badly. Nobody can open it sooner. Nobody can keep it shut.</p>
+      <p class="buttons"><a class="button" href="#/practice">Trade the practice week</a> <a class="button quiet" href="#/books">See the books</a></p>
+      <p class="small">The practice takes two minutes and needs no wallet and no money.</p>
+    </div>
+    <figure id="vault"><figcaption>Bank vaults have time locks, so that not even the manager can be talked into opening them at night. A book in The Embargo has one too. The red hand moves with the public beacon that opens it.</figcaption></figure>
+  </section>
+
+  <div id="news"></div>
+
+  <section class="three">
+    <article>
+      <h2>Show it and be copied, hide it and be doubted</h2>
+      <p class="drop">A trader who shows every trade is copied, or traded against. One who shows nothing can claim anything. Most settle for a picture of their best day.</p>
+      <p>Big American funds have to do better. They publish what they hold, 45 days after each quarter. By then it is of little use to those who would trade against them, and still of great use to those who would hire them.</p>
+      <p>The Embargo does this for anybody, and without a law. You fix a date and begin a book. Until the date nobody can read it. After it everybody can.</p>
+    </article>
+    <article>
+      <h2>How a book works</h2>
+      <ol class="steps">
+        <li><b>You fix the date.</b> Your wallet makes two keys. One moves the money and never leaves your browser. The other only reads the book, and goes under a time lock.</li>
+        <li><b>You trade.</b> The trades run through NEAR's Confidential Intents, where nobody sees them. For each one a locked page is filed on BNB Chain first, with the price that was signed for it.</li>
+        <li><b>You wait like everybody else.</b> The lock opens with a number that <a href="https://drand.love">drand</a>, a public beacon, has not made yet.</li>
+        <li><b>It opens.</b> Any browser can break the seal, read every page, check every signature, and add it all up.</li>
+      </ol>
+    </article>
+    <article>
+      <h2>What it adds to confidential intents</h2>
+      <p>They make a trade private, and that is where it ends. You have done well, and nothing to show for it but your word.</p>
+      <p>1Click, the service in front of them, signs every price it gives. The Embargo files that signature at once, unread, with a time on it. So a private trade turns into public evidence, on a day that you cannot choose afterwards.</p>
+      <p class="pull">A loss is printed in the same size as a win.</p>
+    </article>
+  </section>
+
+  <section class="rule">
+    <h2>Who sees what</h2>
+    <div class="scroll"><table class="sees">
+      <thead><tr><td></td><th scope="col">Before the date, everybody</th><th scope="col">Before the date, you</th><th scope="col">After the date, everybody</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">What was paid in, and by which wallet</th><td>yes</td><td>yes</td><td>yes</td></tr>
+        <tr><th scope="row">How many pages were filed, and when</th><td>yes</td><td>yes</td><td>yes</td></tr>
+        <tr><th scope="row">Which coins, how much, at what price</th><td class="no">no</td><td>yes</td><td>yes</td></tr>
+        <tr><th scope="row">Whether it is going well</th><td class="no">no</td><td>yes</td><td>yes</td></tr>
+        <tr><th scope="row">That it will open on the date</th><td>yes, anybody can check the seal</td><td>yes</td><td>it has</td></tr>
+        <tr><th scope="row">The key that moves the money</th><td class="no">no</td><td>only you</td><td class="no">no</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="three rule">
+    <article>
+      <h2>What counts</h2>
+      <ul>
+        <li>A trade whose page was filed within two minutes of its price. In that time a price moves by about 0.1%, and a trade costs more than that. So there is next to nothing in waiting to see how it turns out.</li>
+        <li>Only prices that 1Click has signed, and only for the one account of this book.</li>
+        <li>Only money that the book's own trades have made. A profit cannot be paid in from the side.</li>
+        <li>Only what came home by the date. What is still inside counts as lost.</li>
+      </ul>
+    </article>
+    <article>
+      <h2>Who it is for</h2>
+      <ul>
+        <li><b>Traders who want to be hired.</b> A year of sealed books says more than a year of screenshots.</li>
+        <li><b>Contests.</b> Books with the same date form one edition. Nobody can copy the leader, because nobody knows who leads.</li>
+        <li><b>Whoever picks somebody to run a treasury.</b> Ask for a book before you ask for a fee.</li>
+      </ul>
+    </article>
+    <article>
+      <h2>What it cannot do</h2>
+      <ul>
+        <li>1Click sees the trades as they happen, and that they were carried out is its word.</li>
+        <li>One person can begin ten books with ten wallets and show you the best. Ask when a book was announced, not how it ended.</li>
+        <li>The number and the times of the pages are public. They tell how busy a trader is.</li>
+        <li>A good record is not a promise of another one.</li>
+      </ul>
+    </article>
+  </section>
+</main>
+
+<main id="practice" data-view hidden>
+  <div id="play"></div>
+</main>
+
+<main id="books" data-view hidden><div id="book-list"></div></main>
+<main id="book" data-view hidden><div id="book-page"></div></main>
+<main id="begin" data-view hidden><div id="begin-page"></div></main>
+<main id="desk" data-view hidden><div id="desk-page"></div></main>
+<main id="terms" data-view hidden>
+  <section class="plain terms">
+    <h1>Terms</h1>
+    <p class="standfirst">Short, and meant to be read.</p>
+    <h3>What this is</h3>
+    <p>The Embargo is a contract on BNB Chain and this site. It is free. It is not a broker, an exchange, a fund or an adviser, and it holds nobody's money. The code is given as it is, under the MIT licence, without any warranty. It has not been audited.</p>
+    <h3>Who carries out the trades</h3>
+    <p>1Click does, a service of Intents Technology. It is not ours, and we do not speak for it. These terms are between you and whoever runs this site. You have no contract with Intents Technology through this site, and no rights against it. As far as the law allows, you release it, its affiliates and everybody who works for them from all liability. It gives you no warranty, and nobody guarantees a price, that a trade goes through, or that the service can be reached.</p>
+    <h3>What can go wrong</h3>
+    <p>A trade cannot be undone. Gas, network fees and the cost of every swap are yours to pay. Prices move. Coins travel over bridges, and a wrapped coin such as cbBTC, or a dollar coin such as USDT, is a claim on whoever issued it. Bridges and issuers can be late, freeze coins, or fail. Contracts, wallets and browsers can have faults. You bear these risks, and you alone look after your wallet and your keys.</p>
+    <h3>How private it is</h3>
+    <p>Hidden here means hidden from the public until the date. 1Click sees every trade as it happens, screens it, and may have to show it to others, authorities among them. On the date your book becomes public for good. Do not begin one if you do not want that.</p>
+    <h3>Who may not use it</h3>
+    <p>Nobody who is on a sanctions list, or acts for somebody who is. Nobody who lives or is based where 1Click is not offered: at present Belarus, the Central African Republic, Cuba, the Democratic Republic of the Congo, Haiti, Iran, Iraq, Kuwait, Lebanon, Libya, Mali, Myanmar, North Korea, Papua New Guinea, Russia, Somalia, South Sudan, Sudan, Syria, Venezuela, Yemen, and the regions Crimea, Donetsk, Kherson, Luhansk, Sevastopol and Zaporizhzhia. <a href="https://docs.near-intents.org/security-compliance/restricted-jurisdictions">The list of NEAR Intents</a> is the one that counts.</p>
+    <h3>What you may not do with it</h3>
+    <p>Manipulate a market, trade with yourself, trade on inside information, launder money, or do anything else that is against the law. Nor flood the service, or try to get around its limits.</p>
+    <h3>No advice</h3>
+    <p>Nothing here recommends a trade, a coin or a trader. You act on your own initiative. What somebody made last month says little about the next.</p>
+  </section>
+</main>
+
+<footer>
+  <p>The Embargo is open source and has not been audited. It never holds anybody's money. Nothing in it is advice to trade.</p>
+</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

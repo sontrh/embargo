@@ -133,7 +133,7 @@ A swap between two coins cost 0.2% to 0.5% at 1Click when we measured it on 27 D
 
 **[The practice week](https://sontrh.github.io/embargo/#/practice)** needs nothing but a browser. You get $1,000 of play money and a real week, 6 to 13 October 2025. Two rivals trade by simple rules. The page runs the contract of `src/` in an EVM of its own, the seals are real, and they wait for a real number of drand. Only 1Click is a stand-in. At the end you can try to open a book early, or to file a trade that you made up afterwards.
 
-**[On BNB Testnet](https://sontrh.github.io/embargo/?testnet#/begin)** you need a wallet and a little test BNB, and the page gives you play dollars. The contract, the seals, drand and the way of a trade are the real ones. 1Click only works with real money, so there our server stands in for it: it signs offers at today's prices, keeps the private accounts, and pays out play money.
+**[On BNB Testnet](https://sontrh.github.io/embargo/?testnet#/begin)** you need a wallet and a little test BNB, and the page gives you play dollars. The contract, the seals, drand and the way of a trade are the real ones. 1Click only works with real money, so there our server stands in for it: it signs offers at today's prices, keeps the private accounts, and pays out play money. When that server is not running, the page says so, and you can still read every book.
 
 **With real money**, on BNB Chain: comes next. The contract is not there yet, so for now the site is on the test network everywhere.
 

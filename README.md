@@ -18,6 +18,8 @@ Embargo is for traders who want to be believed. You trade on [Confidential Inten
 
 **[Trade the practice week](https://sontrh.github.io/embargo/#/practice)**: a real week of prices in a minute and a half, against two rivals, with the real contract in your browser. No wallet, no money.
 
+**[Watch the film](https://youtu.be/ky_LBnNICeI)** (1:54).
+
 An entry for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon), NEAR Intents track, confidential DeFi.
 
 ## Contents

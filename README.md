@@ -135,7 +135,7 @@ A swap between two coins cost 0.2% to 0.5% at 1Click when we measured it on 27 D
 
 **[On BNB Testnet](https://sontrh.github.io/embargo/?testnet#/begin)** you need a wallet and a little test BNB, and the page gives you play dollars. The contract, the seals, drand and the way of a trade are the real ones. 1Click only works with real money, so there our server stands in for it: it signs offers at today's prices, keeps the private accounts, and pays out play money.
 
-**With real money**, on BNB Chain: [begin a book](https://sontrh.github.io/embargo/#/begin). You need USDT, a little BNB for gas, and nerves.
+**With real money**, on BNB Chain: comes next. The contract is not there yet, so for now the site is on the test network everywhere.
 
 To run it on your own machine:
 

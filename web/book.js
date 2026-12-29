@@ -5,7 +5,7 @@ import { pricesBetween } from "../js/prices.js";
 import { worth } from "../js/replay.js";
 import { noPress, reader, resultOf } from "./books.js";
 import { chart, daily, headline, percent, trades, usd } from "./print.js";
-import { busy, button, clock, el, moment, plural, shortDay, show, stamp, toast } from "./ui.js";
+import { busy, button, clock, day, el, moment, plural, shortDay, show, stamp, toast } from "./ui.js";
 import { address, connectWallet, greeted, link, network, place, read, send } from "./wallet.js";
 
 const now = () => Date.now() / 1000;
@@ -70,7 +70,9 @@ async function open(root, book, others) {
         facts([["Trader", link("address", book.keeper)], ["Began", shortDay(book.begun)], ["Result", percent(report.percent)], inside && ["Left inside", "counts as lost"]]),
         el("div.proof", el("h3", "How this page knows"),
           el("p", `Your browser broke the seal with drand's round ${book.round.toLocaleString("en")}, read ${plural(report.pages, "page")}, and checked 1Click's signature under each. `, void_.length ? `${plural(void_.length, "line does", "lines do")} not count, and it says why.` : "All of them count."),
-          el("p", report.asked ? "1Click confirms that the trades that count were carried out." : "1Click could not be asked whether the trades were carried out. This page takes them as filed."), sameKeeper(others))),
+          el("p", report.asked ? "1Click confirms that the trades that count were carried out."
+            : report.told ? ["1Click tells only its partners what became of a trade. We asked it on ", day(Date.parse(report.told) / 1000), ", and ", el("a", { href: "https://github.com/sontrh/embargo/blob/main/js/answers.json" }, "its answer"), " is that the trades that count were carried out."]
+              : "1Click could not be asked whether the trades were carried out. This page takes them as filed."), sameKeeper(others))),
       graph),
     el("div.books", el("h3", "All its pages"), report.lines.length ? trades(report.lines) : el("p", "There are none.")),
     !book.key && el("p.small", "The key is still only in the seal. ", button("Put it on the chain", async () => { await connectWallet(); await send({ functionName: "open", args: [BigInt(book.number), BigInt(report.key)] }); toast("Done. This book can now be read without drand, too."); }, "button.link"), " and the book can be read without drand, too.")));

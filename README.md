@@ -165,7 +165,7 @@ npm run e2e                                # in a real browser
 ```
 
 - **The contracts**, 41 tests. They run on offers that the real 1Click signed for us in December 2026, and on altered copies of them: any field changed, words slipped in, another account. The Ed25519 verifier also goes through Google's [Wycheproof](https://github.com/C2SP/wycheproof) collection, which was made to break such code, and a hundred signatures by Node.
-- **The JavaScript**, 45 tests: the seal, the pages, the counting rules, the server, and the stand-in for 1Click. What we encrypt to drand opens with drand's own [tlock-js](https://github.com/drand/tlock-js), and the other way round.
+- **The JavaScript**, 47 tests: the seal, the pages, the counting rules, the server, the answers of 1Click's, and the stand-in for it. What we encrypt to drand opens with drand's own [tlock-js](https://github.com/drand/tlock-js), and the other way round.
 - **End to end**, two of them. One plays the practice week. The other lives through a whole book on a copy of BNB Chain with the real USDT: begun, paid into, traded with, brought home, and read by a stranger without a wallet after a real round of drand has come. The wallet in it treats the page as MetaMask does.
 - **Do the tests notice?** The contracts were broken on purpose in 63 ways, one at a time: a date that can be in the past, an offer for another account, a signature that is not looked at. The tests caught every one.
 
@@ -175,7 +175,7 @@ npm run e2e                                # in a real browser
 |---|---|
 | The practice week | works, in any browser |
 | Books on BNB Testnet | work, from the first page to the open book, with a stand-in for 1Click whose answers have the form of the real one |
-| With the real 1Click, on BNB Chain | works. [A book](https://sontrh.github.io/embargo/?mainnet#/book/0) of 20 USDT went through four trades and home again, and [opened by itself](#deployment). Trades in Zcash took four to eight minutes each, those in BNB a few seconds |
+| With the real 1Click, on BNB Chain | works. [A book](https://sontrh.github.io/embargo/?mainnet#/book/0) of 20 USDT went through four trades and home again, and [opened by itself](#deployment). Of our first nine trades eight went through, some in seconds, some in eight minutes. One did not find its price again within ten minutes, and the money came back |
 
 ## Limits
 
@@ -223,7 +223,9 @@ We know of no other use of Confidential Intents where what is hidden comes out b
 | 03:55, 19.87 USDT are back in the wallet | [`0x45c7…5f86`](https://bscscan.com/tx/0x45c77cf4f5f48a03985992ab47bf577c9cbc28d2602530ee706d04f059445f86) |
 | 04:11, the book opens, and everybody can read it | [read it](https://sontrh.github.io/embargo/?mainnet#/book/0) |
 
-Until 04:11 the chain showed that a book was kept, how much went in and when a page was filed, but not what was traded. 1Click tells only its partners what became of a private trade, so without a server the page says that it could not ask, and takes the trades as filed. What went in and what came home is on the chain.
+Until 04:11 the chain showed that a book was kept, how much went in and when a page was filed, but not what was traded. 1Click tells only its partners what became of a private trade. For our own books we asked it, and the page says so and uses [its answers](js/answers.json). In that file the trades are hashed, so it gives nothing away about a sealed book. What went in and what came home is on the chain.
+
+**[A second real book](https://sontrh.github.io/embargo/?mainnet#/book/1)** has been kept since, with another 20 USDT. It opens on 18 January 2027 at noon UTC, in the week of the judging. What is in it nobody can read before, and the page checks for you that it will open.
 
 Three books are on the test network. [First night on testnet](https://sontrh.github.io/embargo/#/book/0) opened by itself on 29 December 2026, thirteen minutes after it began. [Two weeks in Zcash](https://sontrh.github.io/embargo/#/book/1) and [A little of everything](https://sontrh.github.io/embargo/#/book/2) belong to two different wallets, and both open on 18 January 2027 at noon UTC. All three are ours, and were kept from the public site.
 

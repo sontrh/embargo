@@ -1,5 +1,5 @@
 // The slow parts of a real book, away from the page: making a seal, checking one, and reading a book whose date has come.
-import { statusesOf } from "../js/ask.js";
+import { statusesOf, toldUs } from "../js/ask.js";
 import { breakSeal, contextOf, lockWith, pagesWith, willOpen } from "../js/chain.js";
 import { fetchSignature } from "../js/drand.js";
 import { pointOf, toHex } from "../js/key.js";
@@ -19,8 +19,8 @@ const acts = {
     const signature = key ? undefined : await fetchSignature(book.round);
     key ??= breakSeal(book, signature);
     const pages = pagesWith(key, book, place), deposits = [...book.payments.map(({ deposit }) => deposit), ...pages.map(depositOf)].filter((each) => typeof each === "string");
-    const statuses = server ? await statusesOf(server, deposits).catch(() => undefined) : undefined;
-    return { ...replay({ ...book, pages, signer, statusOf: (deposit) => statuses?.get(deposit) }), key: toHex(key), asked: Boolean(statuses), pages: pages.length };
+    const now = server ? await statusesOf(server, deposits).catch(() => undefined) : undefined, before = now ? undefined : toldUs(deposits), statuses = now ?? before?.statuses;
+    return { ...replay({ ...book, pages, signer, statusOf: (deposit) => statuses?.get(deposit) }), key: toHex(key), asked: Boolean(now), told: before?.date, pages: pages.length };
   },
 };
 

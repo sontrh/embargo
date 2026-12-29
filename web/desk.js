@@ -132,7 +132,7 @@ export function deskPage(root, argument) {
   }
 
   async function arrive(deposit, say, words) {
-    const line = say(el("span.wait"), "1Click is carrying it out…");
+    const line = say(el("span.wait"), "1Click is carrying it out… The price is firm. If the market moves away from it, this can take ten minutes, and if it does not come back, the money does.");
     for (let i = 0; i < 400 && alive; i++) { // most take seconds, but the first real trades in Zcash took four minutes and more
       const status = (await statusesOf(network.server, [deposit]).catch(() => new Map())).get(deposit);
       if (status === "SUCCESS") { show(line, words); await wait(1000); await refresh(); return toast(words); }

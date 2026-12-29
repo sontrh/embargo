@@ -24,8 +24,14 @@ export async function setStage(port, origin) {
   let server;
   process.on("exit", () => { anvil.kill(); server?.close(); fs.rmSync(folder, { recursive: true, force: true }); });
   const client = connect(56, rpc), log = (...words) => console.log(`${((Date.now() - began) / 1000).toFixed(0).padStart(4)}s`, ...words);
-  for (let tries = 0; ; tries++) {
-    try { await client.getBlockNumber(); break; } catch (error) { if (tries > 60) throw error; await pause(0.5); }
+  // Until the copy has made a block of its own, it asks the public node for the newest one, and that node may not have it yet.
+  for (let tries = 0, first; ; tries++) {
+    try {
+      const now = await client.getBlockNumber({ cacheTime: 0 });
+      if (now > (first ??= now)) break;
+      if (tries > 60) throw new Error("the copy of the chain makes no blocks");
+    } catch (error) { if (tries > 60) throw error; }
+    await pause(0.5);
   }
   const balanceOf = (who) => client.readContract({ address: USDT, abi: erc20Abi, functionName: "balanceOf", args: [who] });
   const slot = (who) => keccak256(encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [who, 1n]));

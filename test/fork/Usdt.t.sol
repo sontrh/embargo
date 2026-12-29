@@ -5,11 +5,12 @@ import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IER
 import {Embargo} from "src/Embargo.sol";
 import {Offer} from "src/OneClick.sol";
 import {Desk} from "test/Embargo.t.sol";
+import {LiveChain} from "test/support/LiveChain.sol";
 
 /// The same payment on a copy of BNB Chain, with the real USDT.
-contract UsdtForkTest is Desk {
+contract UsdtForkTest is Desk, LiveChain {
     function test_realUsdtArrives() public {
-        vm.createSelectFork(vm.envOr("BSC_RPC_URL", string("https://bsc-rpc.publicnode.com")));
+        copy(vm.envOr("BSC_RPC_URL", string("https://bsc-rpc.publicnode.com")));
         IERC20Metadata real = IERC20Metadata(0x55d398326f99059fF775485246999027B3197955);
         embargo = new Embargo(SIGNER, real);
         assertEq(real.symbol(), "USDT");

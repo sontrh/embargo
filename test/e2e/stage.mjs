@@ -20,7 +20,7 @@ export const pause = (seconds) => new Promise((resolve) => setTimeout(resolve, s
 
 export async function setStage(port, origin) {
   const rpc = `http://127.0.0.1:${port}`, began = Date.now(), folder = fs.mkdtempSync(path.join(os.tmpdir(), "embargo-"));
-  const anvil = spawn("anvil", ["--fork-url", FORK, "--port", String(port), "--chain-id", "56", "--hardfork", "prague", "--block-time", "1", "--disable-min-priority-fee", "--block-base-fee-per-gas", "50000000", "--silent"], { stdio: "inherit" });
+  const anvil = spawn("anvil", ["--fork-url", FORK, "--fork-block-number=-5", "--port", String(port), "--chain-id", "56", "--hardfork", "prague", "--block-time", "1", "--disable-min-priority-fee", "--block-base-fee-per-gas", "50000000", "--silent"], { stdio: "inherit" });
   let server;
   process.on("exit", () => { anvil.kill(); server?.close(); fs.rmSync(folder, { recursive: true, force: true }); });
   const client = connect(56, rpc), log = (...words) => console.log(`${((Date.now() - began) / 1000).toFixed(0).padStart(4)}s`, ...words);

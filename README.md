@@ -208,11 +208,11 @@ We know of no other use of Confidential Intents where what is hidden comes out b
 
 | | BNB Chain | BNB Testnet |
 |---|---|---|
-| `Embargo` | not deployed yet | [`0x8d6f…da4b`](https://testnet.bscscan.com/address/0x8d6f6750ce5860d0b07b8dc0c1ceab34c091da4b) |
+| `Embargo` | not deployed yet | [`0x2b20…413f`](https://testnet.bscscan.com/address/0x2b20d8f16c06a25454346f5c64dde16653d1413f) |
 | USDT | [Tether's](https://bscscan.com/address/0x55d398326f99059fF775485246999027B3197955) | [play money](https://testnet.bscscan.com/address/0xa31c43ddb8881c6a21ec16c6821b6c243f563333) |
 | Its offers are signed by | 1Click | [our stand-in](server/stand-in.js) |
 
-Two books were lived through there on 27 December 2026, from the site, in a real browser:
+Two books were lived through on 27 December 2026, from the site, in a real browser, on [an earlier copy](https://testnet.bscscan.com/address/0x8d6f6750ce5860d0b07b8dc0c1ceab34c091da4b) of the same contract:
 
 | | "First night on testnet" | "A bad night on testnet" |
 |---|---|---|

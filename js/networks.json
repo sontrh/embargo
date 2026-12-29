@@ -20,8 +20,8 @@
     ],
     "explorer": "https://testnet.bscscan.com",
     "usdt": "0xa31c43ddb8881c6a21ec16c6821b6c243f563333",
-    "contract": "0x8d6f6750ce5860d0b07b8dc0c1ceab34c091da4b",
-    "server": "",
+    "contract": "0x2b20d8f16c06a25454346f5c64dde16653d1413f",
+    "server": "https://santala.io/api/embargo",
     "signer": "a4e0cbc0c7027de60d11a8f57e1eb912dc952a8f924f9049380b355888cc0909"
   }
 }

@@ -137,7 +137,7 @@ A swap between two coins cost 0.2% to 0.5% at 1Click when we measured it on 27 D
 
 **[On BNB Testnet](https://sontrh.github.io/embargo/?testnet#/begin)** you need a wallet and a little test BNB, and the page gives you play dollars. The contract, the seals, drand and the way of a trade are the real ones. 1Click only works with real money, so there our server stands in for it: it signs offers at today's prices, keeps the private accounts, and pays out play money. When that server is not running, the page says so, and you can still read every book.
 
-**With real money**, on BNB Chain: comes next. The contract is not there yet, so for now the site is on the test network everywhere.
+**With real money**, on BNB Chain: the contract is there, and [the first real book](https://sontrh.github.io/embargo/?mainnet#/book/0) has been kept and is open. Reading and checking it needs nothing but a browser. To keep one yourself, run the site with [a server](server) that has a partner's key: 1Click gives those out, and we do not run a public server with ours. That is why the public site starts on the test network.
 
 To run it on your own machine:
 
@@ -175,7 +175,7 @@ npm run e2e                                # in a real browser
 |---|---|
 | The practice week | works, in any browser |
 | Books on BNB Testnet | work, from the first page to the open book, with a stand-in for 1Click whose answers have the form of the real one |
-| With the real 1Click | firm private prices, and their signatures checked by the contract. A whole book with real money comes next |
+| With the real 1Click, on BNB Chain | works. [A book](https://sontrh.github.io/embargo/?mainnet#/book/0) of 20 USDT went through four trades and home again, and [opened by itself](#deployment). Trades in Zcash took four to eight minutes each, those in BNB a few seconds |
 
 ## Limits
 
@@ -208,11 +208,24 @@ We know of no other use of Confidential Intents where what is hidden comes out b
 
 | | BNB Chain | BNB Testnet |
 |---|---|---|
-| `Embargo` | not deployed yet | [`0x2b20…413f`](https://testnet.bscscan.com/address/0x2b20d8f16c06a25454346f5c64dde16653d1413f) |
+| `Embargo` | [`0xe607…56dc`](https://bscscan.com/address/0xe60716ac2538acfbf7108f118aadc7e32ae056dc) | [`0x2b20…413f`](https://testnet.bscscan.com/address/0x2b20d8f16c06a25454346f5c64dde16653d1413f) |
 | USDT | [Tether's](https://bscscan.com/address/0x55d398326f99059fF775485246999027B3197955) | [play money](https://testnet.bscscan.com/address/0xa31c43ddb8881c6a21ec16c6821b6c243f563333) |
 | Its offers are signed by | 1Click | [our stand-in](server/stand-in.js) |
 
-Three books are on it already. [First night on testnet](https://sontrh.github.io/embargo/#/book/0) opened by itself on 29 December 2026, thirteen minutes after it began. [Two weeks in Zcash](https://sontrh.github.io/embargo/#/book/1) and [A little of everything](https://sontrh.github.io/embargo/#/book/2) belong to two different wallets, and both open on 18 January 2027 at noon UTC. All three are ours, and were kept from the public site.
+**[The first real book](https://sontrh.github.io/embargo/?mainnet#/book/0)** was kept on 29 December 2026 with 20 USDT, from the site, with the real 1Click:
+
+| | |
+|---|---|
+| 03:26 UTC, begun, with a seal until 04:11 | [`0xe02f…928e`](https://bscscan.com/tx/0xe02faeae547eefb8eb338fd18af5f05b39e5daad6cb001b6dd75946a77ae928e) |
+| 03:42, 20 USDT go to a private account at Confidential Intents | [`0x348b…8b24`](https://bscscan.com/tx/0x348bc21eefa02a4ff85ff01afea9bd9476148b0560e688e32e7a3b0d80c18b24) |
+| 03:43 to 03:54, four pages: ZEC and BNB are bought, and sold again | [`0xd026…a4e8`](https://bscscan.com/tx/0xd026780ccbb9897e62df9490e6a11b8f5b1b3c63a00b3560175c8c6411f4a4e8) [`0x908e…29ee`](https://bscscan.com/tx/0x908ea55a905765410aa928ff224853a98cc4677e955045bb9e7ed27b420a29ee) [`0x8588…a7fb`](https://bscscan.com/tx/0x8588da02b13ccdb8ae2a379f055a111acd2d76e14c6e5119e365f2fbff8ba7fb) [`0x0521…3854`](https://bscscan.com/tx/0x0521470aad793d273dafad2959530d7133c182c0f487a09d2f05405b13623854) |
+| 03:55, the last page: the money goes home | [`0x8b44…a72e`](https://bscscan.com/tx/0x8b44e84527c18b9f29935f339e9e97eceafa066ed7a90d6bf69a4d10766fa72e) |
+| 03:55, 19.87 USDT are back in the wallet | [`0x45c7…5f86`](https://bscscan.com/tx/0x45c77cf4f5f48a03985992ab47bf577c9cbc28d2602530ee706d04f059445f86) |
+| 04:11, the book opens, and everybody can read it | [read it](https://sontrh.github.io/embargo/?mainnet#/book/0) |
+
+Until 04:11 the chain showed that a book was kept, how much went in and when a page was filed, but not what was traded. 1Click tells only its partners what became of a private trade, so without a server the page says that it could not ask, and takes the trades as filed. What went in and what came home is on the chain.
+
+Three books are on the test network. [First night on testnet](https://sontrh.github.io/embargo/#/book/0) opened by itself on 29 December 2026, thirteen minutes after it began. [Two weeks in Zcash](https://sontrh.github.io/embargo/#/book/1) and [A little of everything](https://sontrh.github.io/embargo/#/book/2) belong to two different wallets, and both open on 18 January 2027 at noon UTC. All three are ours, and were kept from the public site.
 
 Two books were lived through on 27 December 2026, from the site, in a real browser, on [an earlier copy](https://testnet.bscscan.com/address/0x8d6f6750ce5860d0b07b8dc0c1ceab34c091da4b) of the same contract:
 

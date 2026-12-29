@@ -39,7 +39,9 @@ export function deskPage(root, argument) {
 
   async function open() {
     show(root, busy("Reading the chain…"));
-    const books = await readBooks(read, 10_000), found = books.find((each) => each.number === number);
+    let books = await readBooks(read, 10_000), found = books.find((each) => each.number === number);
+    // This page has just begun it. A node that is a block behind does not know it yet.
+    for (let i = 0; !found && seats.has(number) && alive && i < 20; i++) { await wait(1000); books = await readBooks(read, 10_000); found = books.find((each) => each.number === number); }
     if (!found) return show(root, el("section.plain", el("h1", "No such book")));
     const plain = (...rest) => show(root, el("section.plain", el("h1", found.name), rest));
     if (!address()) return plain(el("p", "Your desk opens with the wallet that began this book."), el("p.buttons", button("Connect wallet", connectWallet)));
@@ -131,7 +133,7 @@ export function deskPage(root, argument) {
 
   async function arrive(deposit, say, words) {
     const line = say(el("span.wait"), "1Click is carrying it out…");
-    for (let i = 0; i < 100 && alive; i++) {
+    for (let i = 0; i < 400 && alive; i++) { // most take seconds, but the first real trades in Zcash took four minutes and more
       const status = (await statusesOf(network.server, [deposit]).catch(() => new Map())).get(deposit);
       if (status === "SUCCESS") { show(line, words); await wait(1000); await refresh(); return toast(words); }
       if (status === "REFUNDED" || status === "FAILED") { await refresh(); throw new Error(`1Click could not carry it out, and gave the money back.${now() < timeOf(book.round) ? " The page stays in the book, and will not count." : ""}`); }

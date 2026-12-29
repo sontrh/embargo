@@ -212,6 +212,8 @@ We know of no other use of Confidential Intents where what is hidden comes out b
 | USDT | [Tether's](https://bscscan.com/address/0x55d398326f99059fF775485246999027B3197955) | [play money](https://testnet.bscscan.com/address/0xa31c43ddb8881c6a21ec16c6821b6c243f563333) |
 | Its offers are signed by | 1Click | [our stand-in](server/stand-in.js) |
 
+Three books are on it already. [First night on testnet](https://sontrh.github.io/embargo/#/book/0) opened by itself on 29 December 2026, thirteen minutes after it began. [Two weeks in Zcash](https://sontrh.github.io/embargo/#/book/1) and [A little of everything](https://sontrh.github.io/embargo/#/book/2) belong to two different wallets, and both open on 18 January 2027 at noon UTC. All three are ours, and were kept from the public site.
+
 Two books were lived through on 27 December 2026, from the site, in a real browser, on [an earlier copy](https://testnet.bscscan.com/address/0x8d6f6750ce5860d0b07b8dc0c1ceab34c091da4b) of the same contract:
 
 | | "First night on testnet" | "A bad night on testnet" |

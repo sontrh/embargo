@@ -16,6 +16,8 @@
 
 Embargo is for traders who want to be believed. You trade on [Confidential Intents](https://docs.near-intents.org), where nobody can see it. Every trade is filed on BNB Chain as a locked page, with the price that 1Click signed for it. The key to the pages is sealed until a date you choose at the start. On that date the whole book opens. Nobody can open it before, and nobody can keep it shut, not even you.
 
+**[Read the first real book](https://sontrh.github.io/embargo/?mainnet#/book/0)**: 20 USDT on BNB Chain, four trades with the real 1Click. It opened by itself on 29 December 2026. [A second one](https://sontrh.github.io/embargo/?mainnet#/book/1) is sealed until 18 January 2027.
+
 **[Trade the practice week](https://sontrh.github.io/embargo/#/practice)**: a real week of prices in a minute and a half, against two rivals, with the real contract in your browser. No wallet, no money.
 
 **[Watch the film](https://youtu.be/ky_LBnNICeI)** (1:54).
